@@ -1,0 +1,46 @@
+cff-version: 1.2.0
+message: "Si vous utilisez ce skill, citez-le ainsi que ses sources. / If you use this skill, please cite it and its sources."
+title: "Soutenable"
+abstract: "Agent skill that estimates the environmental footprint of generative AI applications and compares reduction scenarios, in the cloud and on premises."
+type: software
+version: 1.0.0
+license: EUPL-1.2
+repository-code: "https://github.com/phoguet/soutenable-ia"
+authors:
+  - family-names: Hoguet
+    given-names: Pascal
+keywords:
+  - frugal AI
+  - environmental impact
+  - EcoLogits
+  - Green Algorithms
+  - ADEME
+references:
+  - type: article
+    title: "EcoLogits: Evaluating the Environmental Impacts of Generative AI"
+    authors:
+      - family-names: Rincé
+        given-names: Samuel
+      - family-names: Banse
+        given-names: Adrien
+    journal: "Journal of Open Source Software"
+    year: 2025
+    volume: 10
+    issue: 111
+    start: 7471
+    doi: 10.21105/joss.07471
+  - type: article
+    title: "Green Algorithms: Quantifying the Carbon Footprint of Computation"
+    authors:
+      - family-names: Lannelongue
+        given-names: Loïc
+      - family-names: Grealey
+        given-names: Jason
+      - family-names: Inouye
+        given-names: Michael
+    journal: "Advanced Science"
+    year: 2021
+    volume: 8
+    issue: 12
+    start: 2100707
+    doi: 10.1002/advs.202100707
