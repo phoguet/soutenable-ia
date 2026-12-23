@@ -1,0 +1,10 @@
+{
+  "name": "soutenable-ia",
+  "description": "Estime l'empreinte environnementale d'une application IA et compare des scénarios de réduction, dans le cloud et en local. Estimates the environmental footprint of an AI application and compares reduction scenarios, cloud and local.",
+  "version": "1.0.0",
+  "author": {"name": "Pascal Hoguet"},
+  "homepage": "https://github.com/phoguet/soutenable-ia",
+  "repository": "https://github.com/phoguet/soutenable-ia",
+  "license": "EUPL-1.2",
+  "keywords": ["green-ai", "ecologits", "green-algorithms", "ademe", "carbon-footprint", "frugal-ai", "numerique-responsable"]
+}

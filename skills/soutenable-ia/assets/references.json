@@ -1,0 +1,15 @@
+{
+  "validees_le": "2026-12-23",
+  "seuil_rupture_pc": 10,
+  "ecologits": "0.12.0",
+  "green_algorithms": {"version": "v3.1", "commit": "0a1d169b22af38e020fadc5c61409030a8d086ca"},
+  "base_carbone": {"version": "publicodes-commun d7e28c5", "annee": 2025, "mix_france": 0.0461},
+  "registre": [
+    {"titre": "Avis d'expert de l'ADEME sur l'IA générative", "date": "2026-07-22", "url": "https://librairie.ademe.fr/", "role": "Indicateurs et périmètre attendus"},
+    {"titre": "RCP Services numériques, version 2 (ADEME)", "date": "2026-06-16", "url": "https://librairie.ademe.fr/", "role": "Règles d'une ACV conforme, que ce skill ne remplace pas"},
+    {"titre": "RCP Centres de données et services cloud (ADEME)", "date": "2026-06", "url": "https://librairie.ademe.fr/", "role": "Règles d'une ACV conforme, que ce skill ne remplace pas"},
+    {"titre": "Base Empreinte®, version officielle 23.11.0 (ADEME)", "date": "2026-06-16", "url": "https://base-empreinte.ademe.fr/", "role": "Export gratuit après création d'un compte"},
+    {"titre": "AFNOR Spec 2314, référentiel général pour l'IA frugale", "date": "2024-06", "url": "https://www.boutique.afnor.org/", "role": "Bonnes pratiques de frugalité"},
+    {"titre": "RGESN, version 2024 (Arcep, Arcom, ADEME)", "date": "2024-05", "url": "https://ecoresponsable.numerique.gouv.fr/docs/2024/rgesn-mai2024/referentiel_general_ecoconception_des_services_numeriques_version_2024.pdf", "role": "Écoconception des services numériques"}
+  ]
+}

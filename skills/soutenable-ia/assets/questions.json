@@ -1,0 +1,132 @@
+{
+ "source": {
+  "titre": "Clausier Numérique Responsable, version 2",
+  "auteurs": "Institut du Numérique Responsable (INR) et French Tech Corporate Community (FTCC)",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "url": "https://clausier.institutnr.org/",
+  "note": "Questions rédigées pour ce skill. Les numéros renvoient aux clauses qui traitent du même sujet ; leur texte n'est pas reproduit."
+ },
+ "questions": [
+  {
+   "id": "releves",
+   "si": "api",
+   "clauses": [
+    "IA-Q-04"
+   ],
+   "question": {
+    "fr": "Recevrons-nous chaque mois, par modèle, le nombre de requêtes et de jetons lus, relus en cache et écrits ?",
+    "en": "Will we receive every month, per model, the number of requests and of tokens read, reread from cache and written?"
+   },
+   "change": {
+    "fr": "Des volumes relevés remplacent nos hypothèses.",
+    "en": "Recorded volumes replace our assumptions."
+   }
+  },
+  {
+   "id": "energie",
+   "si": "api",
+   "clauses": [
+    "IA-Q-01"
+   ],
+   "question": {
+    "fr": "Quelle énergie consomme une requête type de notre service, lecture comprise, et comment est-elle mesurée ?",
+    "en": "How much energy does a typical request of our service use, reading included, and how is it measured?"
+   },
+   "change": {
+    "fr": "C'est la plus grosse inconnue : la lecture et la taille du modèle sont ici des suppositions.",
+    "en": "This is the largest unknown: reading and model size are assumptions here."
+   }
+  },
+  {
+   "id": "pays",
+   "si": "api",
+   "clauses": [
+    "IA-Q-03"
+   ],
+   "question": {
+    "fr": "Dans quel pays nos requêtes sont-elles calculées, et le contrat peut-il le fixer ?",
+    "en": "In which country are our requests computed, and can the contract set it?"
+   },
+   "change": {
+    "fr": "Les émissions de l'électricité varient beaucoup d'un pays à l'autre.",
+    "en": "Electricity emissions vary widely between countries."
+   }
+  },
+  {
+   "id": "modele",
+   "si": "api",
+   "clauses": [
+    "COM-Q-16"
+   ],
+   "question": {
+    "fr": "Un modèle plus petit répond-il aussi bien à nos demandes, et sur quels essais vous fondez-vous ?",
+    "en": "Does a smaller model answer our requests equally well, and what tests support that?"
+   },
+   "change": {
+    "fr": "Le choix du modèle fixe la consommation de chaque réponse.",
+    "en": "The choice of model sets the consumption of every answer."
+   }
+  },
+  {
+   "id": "optimisations",
+   "si": "api",
+   "clauses": [
+    "IA-Q-02",
+    "IA-Q-06"
+   ],
+   "question": {
+    "fr": "Quelles optimisations sont en service (cache, lots, modèle réduit), et quel gain a été mesuré ?",
+    "en": "Which optimisations are in service (caching, batching, reduced model), and what gain was measured?"
+   },
+   "change": {
+    "fr": "Un gain mesuré remplace une cible.",
+    "en": "A measured gain replaces a target."
+   }
+  },
+  {
+   "id": "puissance",
+   "si": "calcul",
+   "clauses": [
+    "IA-Q-08"
+   ],
+   "question": {
+    "fr": "Quelle puissance relève-t-on à la prise, en calcul et au repos ?",
+    "en": "What power is drawn at the wall, under load and at idle?"
+   },
+   "change": {
+    "fr": "Une machine allumée jour et nuit peut consommer surtout au repos.",
+    "en": "A machine left on day and night may use most of its energy at idle."
+   }
+  },
+  {
+   "id": "fabrication",
+   "si": "calcul",
+   "clauses": [
+    "IA-Q-07",
+    "IA-Q-09"
+   ],
+   "question": {
+    "fr": "Quelle est l'empreinte de fabrication du matériel, et combien de temps les pièces resteront-elles disponibles ?",
+    "en": "What is the manufacturing footprint of the hardware, and how long will spare parts be available?"
+   },
+   "change": {
+    "fr": "Garder une machine plus longtemps étale sa fabrication.",
+    "en": "Keeping a machine longer spreads its manufacturing."
+   }
+  },
+  {
+   "id": "retrait",
+   "si": "toujours",
+   "clauses": [],
+   "question": {
+    "fr": "Comment serons-nous prévenus du retrait ou du remplacement du modèle ?",
+    "en": "How will we be told when the model is withdrawn or replaced?"
+   },
+   "change": {
+    "fr": "Un nouveau modèle peut changer l'empreinte sans décision de notre part.",
+    "en": "A new model can change the footprint without any decision on our side."
+   }
+  }
+ ]
+}

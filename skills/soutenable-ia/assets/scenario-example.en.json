@@ -1,0 +1,566 @@
+{
+  "lire_moi": "Example drawn from a real application, made anonymous: tokens, calls and durations come from its logs. The yearly volume is the cap set in the application, which is not in service yet. File names adapted. Used as a scenario template and a demonstration.",
+  "langue": "en",
+  "application": {
+    "nom": "Territory profile (example)",
+    "description": "Shows the key figures of a French group of municipalities and its peers. An assistant answers questions about the open screen, from the public data displayed, and writes a weekly monitoring note."
+  },
+  "besoin": "The figures are already on screen, and a search without AI finds them. The assistant helps when it comes to comparing, explaining a definition or preparing a note. To decide: leave questions that only need one figure to the search.",
+  "unite_fonctionnelle": {
+    "libelle": "Answer the questions of the staff and elected officials of one group of municipalities for a year",
+    "demande": "question",
+    "volume_annuel": {
+      "valeur": 15000,
+      "unite": "questions/year",
+      "qualite": "documentee",
+      "source": "Cap set in the application: 60 questions a day, over 250 working days. Real use will probably be lower",
+      "date": "2026-12-21"
+    }
+  },
+  "perimetre": {
+    "inclus": [
+      "Calls to language models, side call included",
+      "Weekly monitoring note",
+      "Collection of public data"
+    ],
+    "exclus": [
+      {
+        "element": "Training of the models by their provider",
+        "raison": "No shared rule allows it to be assigned to a use"
+      },
+      {
+        "element": "Staff computers and network",
+        "raison": "Already in service, marginal use"
+      }
+    ]
+  },
+  "commentaires": {
+    "synthese": "The footprint is small: this volume does not justify a redesign. Two findings matter more than the total. The model reads at least ten times more text than it writes, and that reading is not in the main figure. A GPU reserved for this service would spend the year waiting.",
+    "actions": {
+      "retirer-fonction": {
+        "fichiers": [
+          "assistant/fournisseur.py:101"
+        ],
+        "constat": "The development kit calls a second model by itself for 11 questions out of 12: 1,250 tokens read, 170 to 370 written. Nothing in the application's code asks for it; what it is for remains to be established.",
+        "changement": "Find out what this call is for. If it is not needed, look for the option that turns it off or, failing that, call the model API without the kit. Not tried.",
+        "garder": "The reading tools and the streamed display of the answer.",
+        "accepter": [
+          "A question writes only one row in the model log",
+          "The 35 evaluation questions pass as before"
+        ],
+        "mesure": "Rows per question in the appels_modeles table."
+      },
+      "sorties-plus-courtes": {
+        "fichiers": [
+          "prompts/assistante.md:41"
+        ],
+        "constat": "The instruction asks for three to six sentences; displayed answers have a median of 820 characters, and up to 1,350.",
+        "changement": "Write “Four sentences at most, about 600 characters, except for a summary note”. Not tried.",
+        "garder": "The source named in the sentence that quotes the figure.",
+        "accepter": [
+          "Median under 650 characters on the 35 evaluation questions",
+          "Every figure quoted keeps its source"
+        ],
+        "mesure": "Median output tokens per question in the log."
+      },
+      "reponses-reutilisees": {
+        "fichiers": [
+          "assistant/service.py:104"
+        ],
+        "constat": "Three questions are suggested on screen and their answer is already prepared, but it is used only when the model is unavailable.",
+        "changement": "Serve the prepared answer as long as the territory's data has not changed, with its date and an “Ask the assistant again” button. Not tried.",
+        "garder": "The computed answer when the person has chosen other territories to compare.",
+        "accepter": [
+          "A suggested question triggers no model call",
+          "A new data collection expires the prepared answer"
+        ],
+        "mesure": "Share of questions served without a call, over a month."
+      },
+      "contexte-reduit": {
+        "fichiers": [
+          "portrait/assistante.py:139",
+          "portrait/assistante.py:329"
+        ],
+        "constat": "The lire_portrait tool returns key points, comparisons, sectors, risks and governance in one block, even for a question about a single figure.",
+        "changement": "Add a “theme” parameter to the tool and return only that theme, with its sources. Not tried.",
+        "garder": "The check that compares every number written with the data read.",
+        "accepter": [
+          "The 35 evaluation questions pass as before",
+          "No question needs more than two readings"
+        ],
+        "mesure": "Tokens read per question in the log, cache included."
+      },
+      "aiguillage": {
+        "fichiers": [
+          "config/ia.yaml:118",
+          "assistant/controle.py:22"
+        ],
+        "constat": "All questions go to the same model. The application already checks that every number in the answer appears in the data read.",
+        "changement": "Try the small model first and redo the answer with the large one when this check fails. Not tried.",
+        "garder": "The refusal of questions outside the application's scope.",
+        "accepter": [
+          "35 evaluation questions scored: gap under the threshold set before the trial",
+          "Fewer than 50% sent on, otherwise the gain disappears once reading is counted"
+        ],
+        "mesure": "Share sent on and tokens per model in the log."
+      },
+      "sans-ia-generative": {
+        "fichiers": [
+          "web/recherche.ts:60"
+        ],
+        "constat": "16 of the 35 evaluation questions only need one figure. The application's search finds it without a model.",
+        "changement": "While typing, show the figure found by the search before offering the assistant. Not tried.",
+        "garder": "Direct access to the assistant, in one click.",
+        "accepter": [
+          "The 16 single-figure questions show the right value and its source with no model call"
+        ],
+        "mesure": "Share of searches completed without a question to the assistant."
+      }
+    }
+  },
+  "postes": [
+    {
+      "id": "reponse",
+      "type": "api",
+      "libelle": "Assistant answers",
+      "fournisseur": "anthropic",
+      "modele": "claude-sonnet-5-5",
+      "appels_par_unite": {
+        "valeur": 1,
+        "unite": "record/question",
+        "qualite": "documentee",
+        "source": "The log has one row per question, tool calls included",
+        "date": "2026-12-20"
+      },
+      "jetons_sortie": {
+        "bas": 420,
+        "haut": 880,
+        "unite": "tokens/question",
+        "qualite": "mesuree",
+        "source": "Application log, 12 questions, resampled mean (95%)",
+        "date": "2026-12-20"
+      },
+      "jetons_entree": {
+        "bas": 9100,
+        "haut": 11200,
+        "unite": "tokens/question",
+        "qualite": "mesuree",
+        "source": "Application log, 12 questions, resampled mean (95%)",
+        "date": "2026-12-20"
+      },
+      "jetons_cache": {
+        "bas": 4400,
+        "haut": 6400,
+        "unite": "tokens/question",
+        "qualite": "mesuree",
+        "source": "Application log, 12 questions, resampled mean (95%)",
+        "date": "2026-12-20"
+      }
+    },
+    {
+      "id": "annexe",
+      "type": "api",
+      "libelle": "Side call",
+      "fournisseur": "anthropic",
+      "modele": "claude-haiku-5-5",
+      "appels_par_unite": {
+        "valeur": 0.92,
+        "unite": "call/question",
+        "qualite": "mesuree",
+        "source": "Log: 11 questions out of 12",
+        "date": "2026-12-20"
+      },
+      "jetons_sortie": {
+        "bas": 170,
+        "haut": 370,
+        "unite": "tokens/call",
+        "qualite": "mesuree",
+        "source": "Application log, 12 questions, resampled mean (95%)",
+        "date": "2026-12-20"
+      },
+      "jetons_entree": {
+        "valeur": 1250,
+        "unite": "tokens/call",
+        "qualite": "mesuree",
+        "source": "Application log, 12 questions, resampled mean (95%)",
+        "date": "2026-12-20"
+      }
+    },
+    {
+      "id": "note",
+      "type": "api",
+      "libelle": "Monitoring note",
+      "fournisseur": "anthropic",
+      "modele": "claude-sonnet-5-5",
+      "appels_par_an": {
+        "valeur": 52,
+        "unite": "notes/year",
+        "qualite": "documentee",
+        "source": "Written every Monday",
+        "date": "2026-12-21"
+      },
+      "jetons_sortie": {
+        "bas": 1500,
+        "haut": 3000,
+        "unite": "tokens/call",
+        "qualite": "mesuree",
+        "source": "Log, three notes: shortest and longest",
+        "date": "2026-12-21"
+      },
+      "jetons_entree": {
+        "valeur": 3400,
+        "unite": "tokens/call",
+        "qualite": "mesuree",
+        "source": "Log, mean of three notes",
+        "date": "2026-12-21"
+      }
+    },
+    {
+      "id": "collecte",
+      "type": "calcul",
+      "libelle": "Data collection",
+      "hote": "portable",
+      "zone": "FRA",
+      "puissance_active_w": {
+        "bas": 3.6,
+        "haut": 30,
+        "unite": "W",
+        "qualite": "documentee",
+        "source": "ENERGY STAR (short idle) and 30 W power adapter (ceiling)",
+        "date": "2026-12-20"
+      },
+      "heures_actives": {
+        "bas": 1,
+        "haut": 3,
+        "unite": "h/an",
+        "qualite": "estimee",
+        "source": "10 to 14 s per collection, logged; one or two collections a day",
+        "date": "2026-12-21"
+      },
+      "fabrication_kgco2e": {
+        "valeur": 94.7,
+        "unite": "kgCO2e",
+        "qualite": "documentee",
+        "source": "Apple environmental report, MacBook Air M4: 74% of 128 kg",
+        "date": "2025-03"
+      },
+      "affectation": "existant"
+    }
+  ],
+  "leviers": [
+    {
+      "id": "retirer-fonction",
+      "scenario": "S1",
+      "poste": "annexe",
+      "nature": "modelisee",
+      "effort": "faible",
+      "source": "Log: a second model is called for 11 questions out of 12, by the development kit and not by the application",
+      "effet": {
+        "type": "retirer"
+      }
+    },
+    {
+      "id": "sorties-plus-courtes",
+      "scenario": "S1",
+      "poste": "reponse",
+      "nature": "cible",
+      "effort": "faible",
+      "source": "Instruction: three to six sentences. Displayed answers: median 820 characters, 1,350 at most. Target: 600",
+      "effet": {
+        "type": "facteur",
+        "champ": "jetons_sortie",
+        "bas": 0.7,
+        "haut": 0.9
+      }
+    },
+    {
+      "id": "reponses-reutilisees",
+      "scenario": "S1",
+      "poste": "reponse",
+      "nature": "cible",
+      "effort": "faible",
+      "source": "The three suggested questions already have a prepared answer, served only when the model is unavailable. Share of questions concerned: target to be measured",
+      "effet": {
+        "type": "facteur",
+        "champ": "appels_par_unite",
+        "bas": 0.7,
+        "haut": 0.9
+      }
+    },
+    {
+      "id": "contexte-reduit",
+      "scenario": "S2",
+      "poste": "reponse",
+      "nature": "cible",
+      "effort": "moyen",
+      "source": "The reading tool returns the whole profile and its peers, whatever the question. Target: only the theme asked about",
+      "effet": {
+        "type": "facteur",
+        "champ": "jetons_entree",
+        "bas": 0.4,
+        "haut": 0.7
+      }
+    },
+    {
+      "id": "aiguillage",
+      "scenario": "S2",
+      "poste": "reponse",
+      "nature": "cible",
+      "effort": "moyen",
+      "source": "The application already checks that every number written comes from its data: a failure goes to the larger model. Share to be measured on the 35 evaluation questions",
+      "effet": {
+        "type": "aiguillage",
+        "mode": "cascade",
+        "vers": {
+          "fournisseur": "anthropic",
+          "modele": "claude-haiku-5-5"
+        },
+        "renvoi": {
+          "bas": 0.2,
+          "haut": 0.5
+        }
+      }
+    },
+    {
+      "id": "sans-ia-generative",
+      "scenario": "S3",
+      "poste": "reponse",
+      "nature": "cible",
+      "effort": "moyen",
+      "source": "16 of the 35 evaluation questions only need one figure, which the application's search can find. Share in real use: to be measured",
+      "effet": {
+        "type": "facteur",
+        "champ": "appels_par_unite",
+        "bas": 0.6,
+        "haut": 0.8
+      }
+    }
+  ],
+  "hebergements": [
+    {
+      "id": "C1",
+      "libelle": "Open model through an API, in France",
+      "remplace": [
+        "reponse"
+      ],
+      "faisable": true,
+      "ecart_qualite": "Another model: compare quality on the 35 evaluation questions. Availability in France to be confirmed.",
+      "postes": [
+        {
+          "id": "api",
+          "type": "api",
+          "fournisseur": "mistralai",
+          "modele": "mistral-small-2603",
+          "zone": "FRA"
+        }
+      ]
+    },
+    {
+      "id": "C2",
+      "libelle": "Dedicated cloud GPU, in France",
+      "remplace": [
+        "reponse"
+      ],
+      "faisable": true,
+      "ecart_qualite": "Smaller open model: compare quality on a scored test set.",
+      "postes": [
+        {
+          "id": "gpu",
+          "type": "calcul",
+          "hote": "cloud",
+          "cloud": "OVHcloud",
+          "zone": "FRA",
+          "gpu": "NVIDIA H100 PCIe",
+          "nb_gpu": 1,
+          "cpu": "AMD EPYC 7763",
+          "coeurs": 15,
+          "memoire_go": {
+            "valeur": 180,
+            "unite": "GB",
+            "qualite": "documentee",
+            "source": "Common one-H100 instance",
+            "date": "2026-12-21"
+          },
+          "heures_allumees": {
+            "valeur": 8766,
+            "unite": "h/year",
+            "qualite": "estimee",
+            "source": "Service always on",
+            "date": "2026-12-21"
+          },
+          "puissance_veille_w": {
+            "bas": 139,
+            "haut": 232,
+            "unite": "W",
+            "qualite": "documentee",
+            "source": "Idle H100 (72 W, https://arxiv.org/abs/2605.23918) and 180 GB of memory (67 W, Green Algorithms), up to an eighth of an idle 8 H100 server (https://arxiv.org/abs/2412.08602)",
+            "date": "2026-05"
+          },
+          "debit": {
+            "sortie_s": {
+              "bas": 300,
+              "haut": 900,
+              "unite": "tokens/s",
+              "qualite": "estimee",
+              "source": "Assumed range, 24 billion parameters, small batches",
+              "date": "2026-12-21"
+            },
+            "entree_s": {
+              "bas": 8000,
+              "haut": 20000,
+              "unite": "tokens/s",
+              "qualite": "estimee",
+              "source": "Assumed range",
+              "date": "2026-12-21"
+            }
+          },
+          "affectation": "dedie"
+        }
+      ]
+    },
+    {
+      "id": "L1",
+      "libelle": "Small model on a laptop",
+      "remplace": [
+        "reponse"
+      ],
+      "faisable": true,
+      "ecart_qualite": "8-billion-parameter model, and a wait of one to two minutes per question: for trials only.",
+      "postes": [
+        {
+          "id": "portable",
+          "type": "calcul",
+          "hote": "portable",
+          "zone": "FRA",
+          "puissance_active_w": {
+            "bas": 21,
+            "haut": 22,
+            "unite": "W",
+            "qualite": "mesuree",
+            "source": "Measured on a MacBook Air M4, Ministral 3 8B (Q4), three runs",
+            "date": "2026-12-23"
+          },
+          "deja_allume": true,
+          "puissance_veille_w": {
+            "bas": 4,
+            "haut": 5.5,
+            "unite": "W",
+            "qualite": "mesuree",
+            "source": "Measured on a MacBook Air M4, Ministral 3 8B (Q4), three runs, idle",
+            "date": "2026-12-23"
+          },
+          "debit": {
+            "sortie_s": {
+              "bas": 18,
+              "haut": 19,
+              "unite": "tokens/s",
+              "qualite": "mesuree",
+              "source": "Measured on a MacBook Air M4, Ministral 3 8B (Q4), three runs",
+              "date": "2026-12-23"
+            },
+            "entree_s": {
+              "bas": 113,
+              "haut": 147,
+              "unite": "tokens/s",
+              "qualite": "mesuree",
+              "source": "Measured on a MacBook Air M4, Ministral 3 8B (Q4), three runs",
+              "date": "2026-12-23"
+            }
+          },
+          "fabrication_kgco2e": {
+            "valeur": 94.7,
+            "unite": "kgCO2e",
+            "qualite": "documentee",
+            "source": "Apple environmental report, MacBook Air M4: 74% of 128 kg",
+            "date": "2025-03"
+          },
+          "affectation": "existant"
+        }
+      ]
+    },
+    {
+      "id": "L2",
+      "libelle": "Local authority server",
+      "remplace": [
+        "reponse"
+      ],
+      "faisable": false,
+      "raison": "No server with a graphics card: one would have to be bought for a few hours of computing a year.",
+      "postes": []
+    },
+    {
+      "id": "H",
+      "libelle": "Laptop first, hard cases sent to the API",
+      "remplace": [
+        "reponse"
+      ],
+      "faisable": true,
+      "ecart_qualite": "Share sent on to be measured.",
+      "postes": [
+        {
+          "id": "local",
+          "type": "calcul",
+          "hote": "portable",
+          "zone": "FRA",
+          "puissance_active_w": {
+            "bas": 21,
+            "haut": 22,
+            "unite": "W",
+            "qualite": "mesuree",
+            "source": "Measured on a MacBook Air M4, Ministral 3 8B (Q4), three runs",
+            "date": "2026-12-23"
+          },
+          "deja_allume": true,
+          "puissance_veille_w": {
+            "bas": 4,
+            "haut": 5.5,
+            "unite": "W",
+            "qualite": "mesuree",
+            "source": "Measured on a MacBook Air M4, Ministral 3 8B (Q4), three runs, idle",
+            "date": "2026-12-23"
+          },
+          "debit": {
+            "sortie_s": {
+              "bas": 18,
+              "haut": 19,
+              "unite": "tokens/s",
+              "qualite": "mesuree",
+              "source": "Measured on a MacBook Air M4, Ministral 3 8B (Q4), three runs",
+              "date": "2026-12-23"
+            },
+            "entree_s": {
+              "bas": 113,
+              "haut": 147,
+              "unite": "tokens/s",
+              "qualite": "mesuree",
+              "source": "Measured on a MacBook Air M4, Ministral 3 8B (Q4), three runs",
+              "date": "2026-12-23"
+            }
+          },
+          "fabrication_kgco2e": {
+            "valeur": 94.7,
+            "unite": "kgCO2e",
+            "qualite": "documentee",
+            "source": "Apple environmental report, MacBook Air M4: 74% of 128 kg",
+            "date": "2025-03"
+          },
+          "affectation": "existant"
+        },
+        {
+          "id": "renvois",
+          "type": "api",
+          "fournisseur": "anthropic",
+          "modele": "claude-sonnet-5-5",
+          "part": {
+            "bas": 0.2,
+            "haut": 0.5,
+            "unite": "share of requests",
+            "qualite": "cible",
+            "source": "To be measured",
+            "date": "2026-12-21"
+          }
+        }
+      ]
+    }
+  ]
+}

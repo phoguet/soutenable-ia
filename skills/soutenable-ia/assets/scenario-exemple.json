@@ -1,0 +1,566 @@
+{
+  "lire_moi": "Exemple tiré d'une application réelle, rendue anonyme : jetons, appels et durées relevés dans ses journaux. Le volume annuel est le plafond réglé dans l'application, qui n'est pas encore en service. Noms de fichiers adaptés. Sert de modèle de scénario et de démonstration.",
+  "langue": "fr",
+  "application": {
+    "nom": "Portrait de territoire (exemple)",
+    "description": "Présente les chiffres clés d'une intercommunalité et de ses pairs. Une assistante répond aux questions sur l'écran ouvert, d'après les données publiques affichées, et rédige une note de veille chaque semaine."
+  },
+  "besoin": "Les chiffres sont déjà à l'écran, et une recherche sans IA les retrouve. L'assistante sert quand il faut comparer, expliquer une définition ou préparer une note. À décider : laisser à la recherche les questions qui n'attendent qu'un chiffre.",
+  "unite_fonctionnelle": {
+    "libelle": "Répondre pendant un an aux questions des agents et des élus d'une intercommunalité",
+    "demande": "question",
+    "volume_annuel": {
+      "valeur": 15000,
+      "unite": "questions/an",
+      "qualite": "documentee",
+      "source": "Plafond réglé dans l'application : 60 questions par jour, sur 250 jours ouvrés. L'usage réel sera sans doute plus bas",
+      "date": "2026-12-21"
+    }
+  },
+  "perimetre": {
+    "inclus": [
+      "Appels aux modèles de langue, appel annexe compris",
+      "Note de veille hebdomadaire",
+      "Collecte des données publiques"
+    ],
+    "exclus": [
+      {
+        "element": "Entraînement des modèles par leur fournisseur",
+        "raison": "Aucune règle commune ne permet de l'attribuer à un usage"
+      },
+      {
+        "element": "Postes des agents et réseau",
+        "raison": "Déjà en service, usage marginal"
+      }
+    ]
+  },
+  "commentaires": {
+    "synthese": "L'empreinte est petite : ce volume ne justifie pas une refonte. Deux constats comptent plus que le total. Le modèle lit au moins dix fois plus de texte qu'il n'en écrit, et cette lecture n'entre pas dans le chiffre principal. Un GPU réservé à ce service passerait l'année à attendre.",
+    "actions": {
+      "retirer-fonction": {
+        "fichiers": [
+          "assistant/fournisseur.py:101"
+        ],
+        "constat": "Le kit de développement appelle de lui-même un second modèle à 11 questions sur 12 : 1 250 jetons lus, 170 à 370 écrits. Rien dans le code de l'application ne le demande ; son rôle reste à établir.",
+        "changement": "Établir à quoi sert cet appel. S'il est inutile, chercher l'option qui le coupe ou, à défaut, appeler l'API du modèle sans passer par le kit. Non essayé.",
+        "garder": "Les outils de lecture et l'affichage de la réponse au fil de l'eau.",
+        "accepter": [
+          "Une question n'écrit plus qu'une ligne dans le journal des modèles",
+          "Les 35 questions d'évaluation passent comme avant"
+        ],
+        "mesure": "Nombre de lignes par question dans la table appels_modeles."
+      },
+      "sorties-plus-courtes": {
+        "fichiers": [
+          "prompts/assistante.md:41"
+        ],
+        "constat": "La consigne demande trois à six phrases ; les réponses affichées font 820 caractères en médiane, et jusqu'à 1 350.",
+        "changement": "Écrire « Quatre phrases au plus, 600 caractères environ, sauf pour une note de synthèse ». Non essayé.",
+        "garder": "La source nommée dans la phrase qui cite le chiffre.",
+        "accepter": [
+          "Médiane sous 650 caractères sur les 35 questions d'évaluation",
+          "Chaque chiffre cité garde sa source"
+        ],
+        "mesure": "Médiane des jetons de sortie par question dans le journal."
+      },
+      "reponses-reutilisees": {
+        "fichiers": [
+          "assistant/service.py:104"
+        ],
+        "constat": "Trois questions sont proposées à l'écran et leur réponse est déjà préparée, mais elle ne sert que si le modèle est indisponible.",
+        "changement": "Servir la réponse préparée tant que les données du territoire n'ont pas changé, avec sa date et un bouton « Refaire avec l'assistante ». Non essayé.",
+        "garder": "La réponse calculée quand la personne a choisi d'autres territoires de comparaison.",
+        "accepter": [
+          "Une question proposée ne déclenche aucun appel au modèle",
+          "Une nouvelle collecte de données périme la réponse préparée"
+        ],
+        "mesure": "Part des questions servies sans appel, sur un mois."
+      },
+      "contexte-reduit": {
+        "fichiers": [
+          "portrait/assistante.py:139",
+          "portrait/assistante.py:329"
+        ],
+        "constat": "L'outil lire_portrait renvoie d'un bloc les points clés, les comparaisons, les secteurs, les risques et la gouvernance, même pour une question sur un seul chiffre.",
+        "changement": "Ajouter à l'outil un paramètre « theme » et ne renvoyer que ce thème, avec ses sources. Non essayé.",
+        "garder": "Le contrôle qui compare chaque nombre écrit aux données lues.",
+        "accepter": [
+          "Les 35 questions d'évaluation passent comme avant",
+          "Aucune question ne demande plus de deux lectures"
+        ],
+        "mesure": "Jetons lus par question dans le journal, cache compris."
+      },
+      "aiguillage": {
+        "fichiers": [
+          "config/ia.yaml:118",
+          "assistant/controle.py:22"
+        ],
+        "constat": "Toutes les questions vont au même modèle. L'application vérifie déjà que chaque nombre de la réponse figure dans les données lues.",
+        "changement": "Essayer d'abord le petit modèle et refaire la réponse avec le grand quand ce contrôle échoue. Non essayé.",
+        "garder": "Le refus des questions hors du champ de l'application.",
+        "accepter": [
+          "35 questions d'évaluation notées : écart sous le seuil fixé avant l'essai",
+          "Renvois sous 50 %, sinon le gain disparaît une fois la lecture comptée"
+        ],
+        "mesure": "Part de renvois et jetons par modèle dans le journal."
+      },
+      "sans-ia-generative": {
+        "fichiers": [
+          "web/recherche.ts:60"
+        ],
+        "constat": "16 des 35 questions d'évaluation n'attendent qu'un chiffre. La recherche de l'application le trouve sans modèle.",
+        "changement": "Pendant la saisie, afficher le chiffre trouvé par la recherche avant de proposer l'assistante. Non essayé.",
+        "garder": "L'accès direct à l'assistante, en un clic.",
+        "accepter": [
+          "Les 16 questions à un seul chiffre affichent la bonne valeur et sa source sans appel au modèle"
+        ],
+        "mesure": "Part des recherches terminées sans question à l'assistante."
+      }
+    }
+  },
+  "postes": [
+    {
+      "id": "reponse",
+      "type": "api",
+      "libelle": "Réponses de l'assistante",
+      "fournisseur": "anthropic",
+      "modele": "claude-sonnet-5-5",
+      "appels_par_unite": {
+        "valeur": 1,
+        "unite": "relevé/question",
+        "qualite": "documentee",
+        "source": "Le journal compte une ligne par question, appels d'outils compris",
+        "date": "2026-12-20"
+      },
+      "jetons_sortie": {
+        "bas": 420,
+        "haut": 880,
+        "unite": "jetons/question",
+        "qualite": "mesuree",
+        "source": "Journal de l'application, 12 questions, moyenne par rééchantillonnage (95 %)",
+        "date": "2026-12-20"
+      },
+      "jetons_entree": {
+        "bas": 9100,
+        "haut": 11200,
+        "unite": "jetons/question",
+        "qualite": "mesuree",
+        "source": "Journal de l'application, 12 questions, moyenne par rééchantillonnage (95 %)",
+        "date": "2026-12-20"
+      },
+      "jetons_cache": {
+        "bas": 4400,
+        "haut": 6400,
+        "unite": "jetons/question",
+        "qualite": "mesuree",
+        "source": "Journal de l'application, 12 questions, moyenne par rééchantillonnage (95 %)",
+        "date": "2026-12-20"
+      }
+    },
+    {
+      "id": "annexe",
+      "type": "api",
+      "libelle": "Appel annexe",
+      "fournisseur": "anthropic",
+      "modele": "claude-haiku-5-5",
+      "appels_par_unite": {
+        "valeur": 0.92,
+        "unite": "appel/question",
+        "qualite": "mesuree",
+        "source": "Journal : 11 questions sur 12",
+        "date": "2026-12-20"
+      },
+      "jetons_sortie": {
+        "bas": 170,
+        "haut": 370,
+        "unite": "jetons/appel",
+        "qualite": "mesuree",
+        "source": "Journal de l'application, 12 questions, moyenne par rééchantillonnage (95 %)",
+        "date": "2026-12-20"
+      },
+      "jetons_entree": {
+        "valeur": 1250,
+        "unite": "jetons/appel",
+        "qualite": "mesuree",
+        "source": "Journal de l'application, 12 questions, moyenne par rééchantillonnage (95 %)",
+        "date": "2026-12-20"
+      }
+    },
+    {
+      "id": "note",
+      "type": "api",
+      "libelle": "Note de veille",
+      "fournisseur": "anthropic",
+      "modele": "claude-sonnet-5-5",
+      "appels_par_an": {
+        "valeur": 52,
+        "unite": "notes/an",
+        "qualite": "documentee",
+        "source": "Rédigée chaque lundi",
+        "date": "2026-12-21"
+      },
+      "jetons_sortie": {
+        "bas": 1500,
+        "haut": 3000,
+        "unite": "jetons/appel",
+        "qualite": "mesuree",
+        "source": "Journal, trois notes : la plus courte et la plus longue",
+        "date": "2026-12-21"
+      },
+      "jetons_entree": {
+        "valeur": 3400,
+        "unite": "jetons/appel",
+        "qualite": "mesuree",
+        "source": "Journal, moyenne de trois notes",
+        "date": "2026-12-21"
+      }
+    },
+    {
+      "id": "collecte",
+      "type": "calcul",
+      "libelle": "Collecte des données",
+      "hote": "portable",
+      "zone": "FRA",
+      "puissance_active_w": {
+        "bas": 3.6,
+        "haut": 30,
+        "unite": "W",
+        "qualite": "documentee",
+        "source": "ENERGY STAR (repos court) et adaptateur secteur de 30 W (plafond)",
+        "date": "2026-12-20"
+      },
+      "heures_actives": {
+        "bas": 1,
+        "haut": 3,
+        "unite": "h/an",
+        "qualite": "estimee",
+        "source": "10 à 14 s par collecte, relevées ; une à deux collectes par jour",
+        "date": "2026-12-21"
+      },
+      "fabrication_kgco2e": {
+        "valeur": 94.7,
+        "unite": "kgCO2e",
+        "qualite": "documentee",
+        "source": "Rapport environnemental d'Apple, MacBook Air M4 : 74 % de 128 kg",
+        "date": "2025-03"
+      },
+      "affectation": "existant"
+    }
+  ],
+  "leviers": [
+    {
+      "id": "retirer-fonction",
+      "scenario": "S1",
+      "poste": "annexe",
+      "nature": "modelisee",
+      "effort": "faible",
+      "source": "Journal : un second modèle est appelé à 11 questions sur 12, par l'outil de développement et non par l'application",
+      "effet": {
+        "type": "retirer"
+      }
+    },
+    {
+      "id": "sorties-plus-courtes",
+      "scenario": "S1",
+      "poste": "reponse",
+      "nature": "cible",
+      "effort": "faible",
+      "source": "Consigne : trois à six phrases. Réponses affichées : 820 caractères en médiane, 1 350 au plus. Cible : 600",
+      "effet": {
+        "type": "facteur",
+        "champ": "jetons_sortie",
+        "bas": 0.7,
+        "haut": 0.9
+      }
+    },
+    {
+      "id": "reponses-reutilisees",
+      "scenario": "S1",
+      "poste": "reponse",
+      "nature": "cible",
+      "effort": "faible",
+      "source": "Les trois questions proposées ont déjà une réponse préparée, servie seulement quand le modèle est indisponible. Part des questions concernées : cible à mesurer",
+      "effet": {
+        "type": "facteur",
+        "champ": "appels_par_unite",
+        "bas": 0.7,
+        "haut": 0.9
+      }
+    },
+    {
+      "id": "contexte-reduit",
+      "scenario": "S2",
+      "poste": "reponse",
+      "nature": "cible",
+      "effort": "moyen",
+      "source": "L'outil de lecture renvoie tout le portrait et ses pairs, quelle que soit la question. Cible : le seul thème demandé",
+      "effet": {
+        "type": "facteur",
+        "champ": "jetons_entree",
+        "bas": 0.4,
+        "haut": 0.7
+      }
+    },
+    {
+      "id": "aiguillage",
+      "scenario": "S2",
+      "poste": "reponse",
+      "nature": "cible",
+      "effort": "moyen",
+      "source": "L'application contrôle déjà que chaque nombre écrit vient de ses données : un échec renvoie au grand modèle. Part de renvois à mesurer sur les 35 questions d'évaluation",
+      "effet": {
+        "type": "aiguillage",
+        "mode": "cascade",
+        "vers": {
+          "fournisseur": "anthropic",
+          "modele": "claude-haiku-5-5"
+        },
+        "renvoi": {
+          "bas": 0.2,
+          "haut": 0.5
+        }
+      }
+    },
+    {
+      "id": "sans-ia-generative",
+      "scenario": "S3",
+      "poste": "reponse",
+      "nature": "cible",
+      "effort": "moyen",
+      "source": "16 des 35 questions d'évaluation n'attendent qu'un chiffre, que la recherche de l'application sait retrouver. Part dans l'usage réel : à mesurer",
+      "effet": {
+        "type": "facteur",
+        "champ": "appels_par_unite",
+        "bas": 0.6,
+        "haut": 0.8
+      }
+    }
+  ],
+  "hebergements": [
+    {
+      "id": "C1",
+      "libelle": "Modèle ouvert en API, en France",
+      "remplace": [
+        "reponse"
+      ],
+      "faisable": true,
+      "ecart_qualite": "Autre modèle : qualité à comparer sur les 35 questions d'évaluation. Offre en France à confirmer.",
+      "postes": [
+        {
+          "id": "api",
+          "type": "api",
+          "fournisseur": "mistralai",
+          "modele": "mistral-small-2603",
+          "zone": "FRA"
+        }
+      ]
+    },
+    {
+      "id": "C2",
+      "libelle": "GPU dédié dans le cloud, en France",
+      "remplace": [
+        "reponse"
+      ],
+      "faisable": true,
+      "ecart_qualite": "Modèle ouvert plus petit : qualité à comparer sur un jeu de cas noté.",
+      "postes": [
+        {
+          "id": "gpu",
+          "type": "calcul",
+          "hote": "cloud",
+          "cloud": "OVHcloud",
+          "zone": "FRA",
+          "gpu": "NVIDIA H100 PCIe",
+          "nb_gpu": 1,
+          "cpu": "AMD EPYC 7763",
+          "coeurs": 15,
+          "memoire_go": {
+            "valeur": 180,
+            "unite": "Go",
+            "qualite": "documentee",
+            "source": "Instance courante à un H100",
+            "date": "2026-12-21"
+          },
+          "heures_allumees": {
+            "valeur": 8766,
+            "unite": "h/an",
+            "qualite": "estimee",
+            "source": "Service ouvert en permanence",
+            "date": "2026-12-21"
+          },
+          "puissance_veille_w": {
+            "bas": 139,
+            "haut": 232,
+            "unite": "W",
+            "qualite": "documentee",
+            "source": "H100 au repos (72 W, https://arxiv.org/abs/2605.23918) et 180 Go de mémoire (67 W, Green Algorithms), à un huitième d'un serveur de 8 H100 au repos (https://arxiv.org/abs/2412.08602)",
+            "date": "2026-05"
+          },
+          "debit": {
+            "sortie_s": {
+              "bas": 300,
+              "haut": 900,
+              "unite": "jetons/s",
+              "qualite": "estimee",
+              "source": "Plage posée, 24 milliards de paramètres, petits lots",
+              "date": "2026-12-21"
+            },
+            "entree_s": {
+              "bas": 8000,
+              "haut": 20000,
+              "unite": "jetons/s",
+              "qualite": "estimee",
+              "source": "Plage posée",
+              "date": "2026-12-21"
+            }
+          },
+          "affectation": "dedie"
+        }
+      ]
+    },
+    {
+      "id": "L1",
+      "libelle": "Petit modèle sur un portable",
+      "remplace": [
+        "reponse"
+      ],
+      "faisable": true,
+      "ecart_qualite": "Modèle de 8 milliards de paramètres, et une à deux minutes d'attente par question : à réserver aux essais.",
+      "postes": [
+        {
+          "id": "portable",
+          "type": "calcul",
+          "hote": "portable",
+          "zone": "FRA",
+          "puissance_active_w": {
+            "bas": 21,
+            "haut": 22,
+            "unite": "W",
+            "qualite": "mesuree",
+            "source": "Mesure sur un MacBook Air M4, Ministral 3 8B (Q4), trois essais",
+            "date": "2026-12-23"
+          },
+          "deja_allume": true,
+          "puissance_veille_w": {
+            "bas": 4,
+            "haut": 5.5,
+            "unite": "W",
+            "qualite": "mesuree",
+            "source": "Mesure sur un MacBook Air M4, Ministral 3 8B (Q4), trois essais, au repos",
+            "date": "2026-12-23"
+          },
+          "debit": {
+            "sortie_s": {
+              "bas": 18,
+              "haut": 19,
+              "unite": "jetons/s",
+              "qualite": "mesuree",
+              "source": "Mesure sur un MacBook Air M4, Ministral 3 8B (Q4), trois essais",
+              "date": "2026-12-23"
+            },
+            "entree_s": {
+              "bas": 113,
+              "haut": 147,
+              "unite": "jetons/s",
+              "qualite": "mesuree",
+              "source": "Mesure sur un MacBook Air M4, Ministral 3 8B (Q4), trois essais",
+              "date": "2026-12-23"
+            }
+          },
+          "fabrication_kgco2e": {
+            "valeur": 94.7,
+            "unite": "kgCO2e",
+            "qualite": "documentee",
+            "source": "Rapport environnemental d'Apple, MacBook Air M4 : 74 % de 128 kg",
+            "date": "2025-03"
+          },
+          "affectation": "existant"
+        }
+      ]
+    },
+    {
+      "id": "L2",
+      "libelle": "Serveur de la collectivité",
+      "remplace": [
+        "reponse"
+      ],
+      "faisable": false,
+      "raison": "Aucun serveur avec carte graphique : il faudrait l'acheter pour quelques heures de calcul par an.",
+      "postes": []
+    },
+    {
+      "id": "H",
+      "libelle": "Portable d'abord, renvois vers l'API",
+      "remplace": [
+        "reponse"
+      ],
+      "faisable": true,
+      "ecart_qualite": "Part de renvois à mesurer.",
+      "postes": [
+        {
+          "id": "local",
+          "type": "calcul",
+          "hote": "portable",
+          "zone": "FRA",
+          "puissance_active_w": {
+            "bas": 21,
+            "haut": 22,
+            "unite": "W",
+            "qualite": "mesuree",
+            "source": "Mesure sur un MacBook Air M4, Ministral 3 8B (Q4), trois essais",
+            "date": "2026-12-23"
+          },
+          "deja_allume": true,
+          "puissance_veille_w": {
+            "bas": 4,
+            "haut": 5.5,
+            "unite": "W",
+            "qualite": "mesuree",
+            "source": "Mesure sur un MacBook Air M4, Ministral 3 8B (Q4), trois essais, au repos",
+            "date": "2026-12-23"
+          },
+          "debit": {
+            "sortie_s": {
+              "bas": 18,
+              "haut": 19,
+              "unite": "jetons/s",
+              "qualite": "mesuree",
+              "source": "Mesure sur un MacBook Air M4, Ministral 3 8B (Q4), trois essais",
+              "date": "2026-12-23"
+            },
+            "entree_s": {
+              "bas": 113,
+              "haut": 147,
+              "unite": "jetons/s",
+              "qualite": "mesuree",
+              "source": "Mesure sur un MacBook Air M4, Ministral 3 8B (Q4), trois essais",
+              "date": "2026-12-23"
+            }
+          },
+          "fabrication_kgco2e": {
+            "valeur": 94.7,
+            "unite": "kgCO2e",
+            "qualite": "documentee",
+            "source": "Rapport environnemental d'Apple, MacBook Air M4 : 74 % de 128 kg",
+            "date": "2025-03"
+          },
+          "affectation": "existant"
+        },
+        {
+          "id": "renvois",
+          "type": "api",
+          "fournisseur": "anthropic",
+          "modele": "claude-sonnet-5-5",
+          "part": {
+            "bas": 0.2,
+            "haut": 0.5,
+            "unite": "part des demandes",
+            "qualite": "cible",
+            "source": "À mesurer",
+            "date": "2026-12-21"
+          }
+        }
+      ]
+    }
+  ]
+}

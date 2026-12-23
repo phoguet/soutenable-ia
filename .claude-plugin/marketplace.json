@@ -1,0 +1,12 @@
+{
+  "name": "soutenable-ia",
+  "description": "Le skill Soutenable, à installer et à tenir à jour. The Soutenable skill, to install and keep up to date.",
+  "owner": {"name": "Pascal Hoguet"},
+  "plugins": [
+    {
+      "name": "soutenable-ia",
+      "source": "./",
+      "description": "Empreinte environnementale d'une application IA : énergie, CO2e, eau, métaux. Environmental footprint of an AI application: energy, CO2e, water, metals."
+    }
+  ]
+}

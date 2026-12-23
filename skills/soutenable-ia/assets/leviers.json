@@ -1,0 +1,163 @@
+{
+  "lire_moi": "Catalogue de leviers, dans l'ordre de priorité. Ne retenir que ceux dont la condition est constatée dans l'inventaire. « ampleur » vaut null quand aucune source solide n'existe : l'estimer dans les journaux (nature « mesuree ») ou la fixer avec l'utilisateur (nature « cible »). RGESN : numéro du critère, https://www.arcep.fr/",
+  "leviers": [
+    {
+      "id": "retirer-fonction",
+      "titre": {"fr": "Retirer une fonction d'IA peu utile", "en": "Remove an AI feature of little use"},
+      "scenario": "S3", "effet": {"type": "retirer"}, "nature": "modelisee", "effort": "moyen", "reference": "RGESN 1.1",
+      "condition": "Fonction peu ouverte, déclenchée sans demande (suggestion, résumé automatique) ou sans besoin formulé par les utilisateurs.",
+      "risque_qualite": {"fr": "Perte de service pour quelques utilisateurs", "en": "Loss of service for a few users"},
+      "pourquoi": {"fr": "L'appel le plus sobre est celui qu'on ne fait pas : tout le calcul de cette fonction disparaît.", "en": "The most frugal call is the one never made: all the computation for this feature goes."},
+      "note": "S1 quand il suffit de la désactiver, S3 quand il faut la rendre autrement.",
+      "verification": {"fr": "Part des réponses réellement lues ou reprises, avant et après", "en": "Share of answers actually read or reused, before and after"},
+      "ampleur": null
+    },
+    {
+      "id": "sans-ia-generative",
+      "titre": {"fr": "Répondre sans IA générative quand c'est possible", "en": "Answer without generative AI when possible"},
+      "scenario": "S3", "effet": {"type": "facteur", "champ": "appels_par_unite"}, "nature": "cible", "effort": "moyen", "reference": "RGESN 1.1 et 9.7",
+      "condition": "Demandes traitables par une règle, une recherche, un formulaire, un classement ou une page déjà rédigée.",
+      "risque_qualite": {"fr": "Réponse moins souple", "en": "Less flexible answers"},
+      "pourquoi": {"fr": "Une recherche, une règle ou un formulaire demandent bien moins de calcul qu'un modèle qui écrit sa réponse mot après mot.", "en": "A search, a rule or a form needs far less computation than a model writing its answer word by word."},
+      "verification": {"fr": "Échantillon de demandes classées à la main : part traitable sans modèle de langue", "en": "Hand-labelled sample of requests: share that needs no language model"},
+      "ampleur": null
+    },
+    {
+      "id": "automatismes-espaces",
+      "titre": {"fr": "Espacer ou supprimer les traitements automatiques", "en": "Run automatic jobs less often, or not at all"},
+      "scenario": "S1", "effet": {"type": "facteur", "champ": "appels_par_an"}, "nature": "cible", "effort": "faible", "reference": "RGESN 1.1 et 9.7",
+      "condition": "Veille, résumé, classement ou indexation lancés à heure fixe, plus souvent que leurs résultats ne sont lus ou que leurs données ne changent.",
+      "risque_qualite": {"fr": "Information moins fraîche", "en": "Less recent information"},
+      "pourquoi": {"fr": "Une tâche planifiée calcule même quand personne ne lit le résultat : la lancer deux fois moins souvent divise son calcul par deux.", "en": "A scheduled job computes even when nobody reads the result: running it half as often halves its computation."},
+      "verification": {"fr": "Part des résultats automatiques ouverts, et âge des données au moment où ils sont lus", "en": "Share of automatic results opened, and age of the data when they are read"},
+      "ampleur": null,
+      "note": "L'ampleur se calcule : nouvelle fréquence divisée par la fréquence d'aujourd'hui."
+    },
+    {
+      "id": "modele-plus-petit",
+      "titre": {"fr": "Prendre un modèle plus petit", "en": "Use a smaller model"},
+      "scenario": "S2", "effet": {"type": "modele"}, "nature": "modelisee", "effort": "moyen", "reference": "RGESN 9.7",
+      "condition": "Tâche courte ou répétitive (classer, extraire, reformuler) confiée à un grand modèle.",
+      "risque_qualite": {"fr": "Erreurs plus fréquentes sur les cas difficiles", "en": "More errors on hard cases"},
+      "pourquoi": {"fr": "Un modèle plus petit fait moins de calculs par jeton et occupe moins de cartes. Regarder les paramètres actifs, mais aussi la taille totale.", "en": "A smaller model does less computation per token and occupies fewer cards. Look at active parameters, but also at total size."},
+      "verification": {"fr": "Même jeu de cas notés, avec les deux modèles, seuil d'acceptation fixé avant l'essai", "en": "Same graded test set on both models, with the acceptance threshold set beforehand"},
+      "ampleur": null
+    },
+    {
+      "id": "aiguillage",
+      "titre": {"fr": "Aiguiller vers un modèle léger, renvoyer les cas difficiles", "en": "Route to a light model, escalate hard cases"},
+      "scenario": "S2", "effet": {"type": "aiguillage", "mode": "cascade"}, "nature": "cible", "effort": "moyen", "reference": "RGESN 9.7",
+      "condition": "Demandes de difficulté inégale, toutes confiées au même grand modèle.",
+      "risque_qualite": {"fr": "Cas difficiles mal repérés", "en": "Hard cases missed by the router"},
+      "pourquoi": {"fr": "Quand beaucoup de demandes sont simples, un petit modèle leur suffit ; le grand ne sert plus qu'à celles qui en ont besoin.", "en": "When many requests are simple, a small model is enough for them; the large one is kept for those that need it."},
+      "verification": {"fr": "Part de renvois et taux d'erreur du modèle léger sur un échantillon noté", "en": "Escalation share and light-model error rate on a graded sample"},
+      "ampleur": null,
+      "note": "La part renvoyée (« renvoi ») décide du gain. En cascade, le modèle léger répond toujours, puis le grand reprend les cas renvoyés ; en mode routeur, chaque demande va à un seul modèle."
+    },
+    {
+      "id": "variantes-a-la-demande",
+      "titre": {"fr": "Produire une seule réponse, les variantes à la demande", "en": "Generate one answer, variants on demand"},
+      "scenario": "S1", "effet": {"type": "facteur", "champ": "appels_par_unite"}, "nature": "mesuree", "effort": "faible", "reference": "RGESN 9.7",
+      "condition": "Plusieurs versions générées d'office alors qu'une seule est gardée.",
+      "risque_qualite": {"fr": "Un clic de plus quand la première version ne convient pas", "en": "One more click when the first version does not fit"},
+      "pourquoi": {"fr": "Une variante que personne ne lit a coûté autant à produire que celle qui est gardée.", "en": "A variant nobody reads cost as much to produce as the one that is kept."},
+      "verification": {"fr": "Part de demandes où une autre variante est réclamée", "en": "Share of requests where another variant is asked for"},
+      "ampleur": null,
+      "note": "L'ampleur se calcule : une version plus la part d'appels supplémentaires demandés, divisée par le nombre de versions d'aujourd'hui."
+    },
+    {
+      "id": "sorties-plus-courtes",
+      "titre": {"fr": "Raccourcir les réponses", "en": "Shorten the answers"},
+      "scenario": "S1", "effet": {"type": "facteur", "champ": "jetons_sortie"}, "nature": "cible", "effort": "faible", "reference": "RGESN 9.7",
+      "condition": "Réponses longues, reformulation de la question, plusieurs variantes, absence de limite de sortie.",
+      "risque_qualite": {"fr": "Réponse incomplète si la limite coupe le texte", "en": "Truncated answer if the limit cuts the text"},
+      "pourquoi": {"fr": "Le modèle calcule chaque jeton écrit l'un après l'autre : une réponse deux fois plus courte demande près de deux fois moins de calcul d'écriture.", "en": "The model computes each written token one after the other: an answer half as long takes close to half the writing computation."},
+      "verification": {"fr": "Jetons de sortie médians et demandes de précision, avant et après", "en": "Median output tokens and follow-up questions, before and after"},
+      "ampleur": null
+    },
+    {
+      "id": "raisonnement-reduit",
+      "titre": {"fr": "Réduire ou couper le raisonnement", "en": "Reduce or turn off reasoning"},
+      "scenario": "S1", "effet": {"type": "facteur", "champ": "jetons_sortie"}, "nature": "cible", "effort": "faible", "reference": "RGESN 9.7",
+      "condition": "Raisonnement actif sur des tâches simples ; ses jetons comptent dans la sortie.",
+      "risque_qualite": {"fr": "Erreurs sur les calculs et les tâches en plusieurs étapes", "en": "Errors on calculations and multi-step tasks"},
+      "pourquoi": {"fr": "Avant de répondre, le modèle écrit un brouillon que l'utilisateur ne voit pas. Ces jetons consomment comme les autres.", "en": "Before answering, the model writes a draft the user never sees. Those tokens use energy like any others."},
+      "verification": {"fr": "Jetons de raisonnement dans les journaux ; essai par type de tâche", "en": "Reasoning tokens in the logs; test per task type"},
+      "ampleur": null
+    },
+    {
+      "id": "agents-bornes",
+      "titre": {"fr": "Borner les boucles d'agent", "en": "Cap agent loops"},
+      "scenario": "S1", "effet": {"type": "facteur", "champ": "appels_par_unite"}, "nature": "cible", "effort": "faible", "reference": "RGESN 9.7",
+      "condition": "Nombre d'appels par demande élevé ou très variable, reprises automatiques, étapes de vérification en double.",
+      "risque_qualite": {"fr": "Tâches longues interrompues", "en": "Long tasks cut short"},
+      "pourquoi": {"fr": "Un agent rappelle le modèle à chaque étape et relit tout ce qui précède : une étape de trop coûte plus que la précédente.", "en": "An agent calls the model at every step and rereads everything before it: one step too many costs more than the last."},
+      "verification": {"fr": "Appels par demande : médiane, neuvième décile, part des appels sans effet sur la réponse", "en": "Calls per request: median, ninth decile, share of calls with no effect on the answer"},
+      "ampleur": null
+    },
+    {
+      "id": "reponses-reutilisees",
+      "titre": {"fr": "Réutiliser les réponses déjà produites", "en": "Reuse answers already generated"},
+      "scenario": "S2", "effet": {"type": "facteur", "champ": "appels_par_unite"}, "nature": "cible", "effort": "moyen", "reference": "RGESN 7.1",
+      "condition": "Questions proches ou identiques, contenus générés à chaque affichage.",
+      "risque_qualite": {"fr": "Réponse périmée ou servie à la mauvaise question", "en": "Stale answer, or served to the wrong question"},
+      "pourquoi": {"fr": "Relire une réponse déjà produite ne demande presque rien ; la recalculer demande autant que la première fois.", "en": "Reading back an existing answer takes almost nothing; computing it again takes as much as the first time."},
+      "verification": {"fr": "Part de demandes identiques ou voisines dans les journaux ; durée de validité par contenu", "en": "Share of identical or similar requests in the logs; validity period per content"},
+      "ampleur": null
+    },
+    {
+      "id": "cache-contexte",
+      "titre": {"fr": "Activer le cache de contexte", "en": "Turn on prompt caching"},
+      "scenario": "S1", "effet": {"type": "fixer", "champ": "part_cache"}, "nature": "cible", "effort": "faible", "reference": "RGESN 7.1",
+      "condition": "Même début de contexte renvoyé d'un appel à l'autre (consignes, dossier, historique d'agent), et part en cache nulle ou faible dans les journaux.",
+      "risque_qualite": {"fr": "Aucun attendu : le modèle reçoit le même contenu", "en": "None expected: the model receives the same content"},
+      "pourquoi": {"fr": "Sans cache, le modèle retraite à chaque appel les mêmes consignes et les mêmes documents.", "en": "Without a cache, the model processes the same instructions and documents again on every call."},
+      "verification": {"fr": "Jetons d'entrée relus en cache, tels que l'API les renvoie, avant et après", "en": "Cached input tokens as returned by the API, before and after"},
+      "ampleur": null,
+      "note": "« valeur » : part des jetons d'entrée relus en cache, entre 0 et 1 ; elle reste juste si un autre levier réduit le contexte. Sur une API, EcoLogits ne compte pas les jetons d'entrée : ce levier reste exploratoire, hors des totaux. Le début du contexte doit rester identique d'un appel à l'autre."
+    },
+    {
+      "id": "contexte-reduit",
+      "titre": {"fr": "Réduire le contexte envoyé", "en": "Send less context"},
+      "scenario": "S2", "effet": {"type": "facteur", "champ": "jetons_entree"}, "nature": "cible", "effort": "moyen", "reference": "RGESN 9.7",
+      "condition": "Beaucoup plus de jetons d'entrée que de sortie : documents entiers, historique complet, consignes très longues.",
+      "risque_qualite": {"fr": "Information utile absente du contexte", "en": "Useful information missing from the context"},
+      "pourquoi": {"fr": "Le modèle traite tout ce qu'on lui envoie, utile ou non : trier avant l'envoi évite du calcul.", "en": "The model processes everything it is sent, useful or not: sorting before sending avoids computation."},
+      "verification": {"fr": "Même jeu de cas notés avec le contexte complet et le contexte réduit", "en": "Same graded test set with full and reduced context"},
+      "ampleur": null,
+      "note": "Sur une API, EcoLogits ne compte pas les jetons d'entrée : ce levier reste exploratoire, hors des totaux."
+    },
+    {
+      "id": "traitement-par-lots",
+      "titre": {"fr": "Grouper les demandes par lots", "en": "Batch requests"},
+      "scenario": "S2", "effet": {"type": "facteur", "champ": "heures_actives", "bas": 0.2, "haut": 0.34}, "nature": "documentee", "effort": "moyen", "reference": "RGESN 9.7",
+      "condition": "Modèle auto-hébergé qui traite les demandes une par une. Sans objet si l'inférence groupe déjà les demandes, ni pour une API, où EcoLogits suppose déjà des lots de 64.",
+      "risque_qualite": {"fr": "Délai de réponse plus long", "en": "Longer response time"},
+      "pourquoi": {"fr": "Une carte graphique consomme beaucoup même peu chargée : traiter plusieurs demandes ensemble partage cette dépense.", "en": "A graphics card draws a lot of power even when lightly loaded: handling several requests together shares that cost."},
+      "verification": {"fr": "Énergie par millier de jetons et délai, avant et après", "en": "Energy per thousand tokens and latency, before and after"},
+      "ampleur": {"bas": 0.2, "haut": 0.34, "source": "Énergie par jeton divisée par 3 à 5 en augmentant la taille des lots, https://arxiv.org/abs/2601.22076"}
+    },
+    {
+      "id": "veille-eteinte",
+      "titre": {"fr": "Éteindre les machines hors usage", "en": "Turn machines off when idle"},
+      "scenario": "S1", "effet": {"type": "facteur", "champ": "heures_allumees"}, "nature": "documentee", "effort": "faible", "reference": "RGESN 3.2",
+      "condition": "GPU ou serveur allumé en permanence pour un usage de bureau.",
+      "risque_qualite": {"fr": "Délai au redémarrage", "en": "Start-up delay"},
+      "pourquoi": {"fr": "Une machine allumée consomme sans rien calculer ; sur une année, l'attente peut peser plus que le travail.", "en": "A machine left on uses power while computing nothing; over a year, waiting can outweigh work."},
+      "verification": {"fr": "Heures allumées et heures de calcul, relevées sur un mois", "en": "Hours on and hours computing, logged over a month"},
+      "ampleur": null,
+      "note": "L'ampleur se calcule : heures d'ouverture divisées par heures allumées aujourd'hui."
+    },
+    {
+      "id": "zone-peu-carbonee",
+      "titre": {"fr": "Exécuter dans une zone à l'électricité moins carbonée", "en": "Run in a region with lower-carbon electricity"},
+      "scenario": "S3", "effet": {"type": "zone"}, "nature": "modelisee", "effort": "moyen", "reference": "RGESN 8.6 et 9.7",
+      "condition": "Région choisie par défaut et fournisseur qui permet d'en changer.",
+      "risque_qualite": {"fr": "Aucun sur les réponses ; la consommation d'électricité ne change pas, celle d'eau et de métaux peut augmenter", "en": "None on the answers; electricity use does not change, water and metal use may rise"},
+      "pourquoi": {"fr": "Le même kilowattheure n'émet pas autant partout. Ce choix baisse les émissions, pas la consommation d'énergie.", "en": "The same kilowatt-hour does not emit the same everywhere. This choice lowers emissions, not energy use."},
+      "verification": {"fr": "Région effective indiquée par le fournisseur", "en": "Actual region stated by the provider"},
+      "ampleur": null,
+      "note": "Après les leviers qui réduisent l'énergie : changer de zone ne réduit pas la consommation."
+    }
+  ]
+}

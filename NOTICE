@@ -1,0 +1,78 @@
+Soutenable (soutenable-ia)
+Auteur : Pascal Hoguet
+Licence : EUPL-1.2 (texte complet dans LICENSE)
+
+Ce skill s'appuie sur les travaux ci-dessous. Il en est indépendant : leurs auteurs ne l'ont ni relu ni approuvé.
+This skill builds on the works below. It is independent from them: their authors have neither reviewed nor endorsed it.
+
+
+1. EcoLogits, bibliothèque Python
+   Auteurs : Samuel Rincé et Adrien Banse
+   Source : https://github.com/mlco2/ecologits
+   Licence : Mozilla Public License 2.0, https://www.mozilla.org/en-US/MPL/2.0/
+   À citer : Rincé, S., Banse, A. (2025). EcoLogits: Evaluating the Environmental Impacts of Generative AI.
+             Journal of Open Source Software, 10(111), 7471. https://doi.org/10.21105/joss.07471
+   Usage : installée depuis PyPI chez l'utilisateur et appelée sans modification. Aucun fichier d'EcoLogits n'est livré ici.
+   Used as an unmodified dependency installed from PyPI on the user's machine. No EcoLogits file is shipped here.
+
+2. Méthodologie EcoLogits (documentation)
+   Auteurs : Samuel Rincé, Adrien Banse et contributeurs
+   Source : https://ecologits.ai/latest/methodology/
+   Licence : CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+   Usage : citée en lien. Son texte et ses figures ne sont pas reproduits.
+   Cited by link. Its text and figures are not reproduced.
+
+3. Green Algorithms, méthode et calculateur
+   Auteurs : Loïc Lannelongue, Jason Grealey, Michael Inouye et contributeurs
+   Source : https://github.com/Cambridge-Sustainable-Computing-Lab/Green-Algorithms-calculator
+   Licence : CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ (fournie sans garantie / provided without warranty)
+   À citer : Lannelongue, L., Grealey, J., Inouye, M. (2021). Green Algorithms: Quantifying the Carbon Footprint of
+             Computation. Advanced Science, 8(12), 2100707. https://doi.org/10.1002/advs.202100707
+   Usage : formules d'énergie et de fabrication réécrites dans scripts/estimer.py.
+   Modifications : consommation de veille, eau et métaux de l'électricité, autres règles d'affectation de la fabrication,
+                   facteur électrique de l'ADEME ou d'EcoLogits.
+   Energy and manufacturing formulas rewritten in scripts/estimer.py. Changes: idle consumption, water and metals of
+   electricity, other manufacturing allocation rules, electricity factor from ADEME or EcoLogits.
+
+4. Données Green Algorithms
+   Auteurs : Cambridge Sustainable Computing Lab ; sources d'origine indiquées dans chaque fichier
+   Source : https://github.com/Cambridge-Sustainable-Computing-Lab/Green-Algorithms-data
+   Licence : aucune licence générale publiée au 23 décembre 2026
+   Usage : lues chez l'éditeur, par l'utilisateur, au moment du calcul. Elles ne sont ni livrées ni redistribuées ici.
+           Les fichiers issus de WikiChip (CC BY-NC-SA 4.0) et d'Electricity Maps (ODbL) ne sont pas lus.
+   Read from the publisher, by the user, at run time. Neither shipped nor redistributed here. Files derived from WikiChip
+   (CC BY-NC-SA 4.0) and Electricity Maps (ODbL) are not read.
+
+5. Base Carbone® et Base Empreinte®
+   Auteur : ADEME
+   Source : https://data.ademe.fr/datasets/base-carboner
+   Licence : Licence Ouverte 2.0 (Etalab), https://www.etalab.gouv.fr/licence-ouverte-open-licence/
+   Usage : facteurs du mix électrique français et de la voiture moyenne, lus par l'API ouverte. Leur version et sa date figurent dans chaque rapport.
+   French electricity mix factor read through the open API. Its version and date appear in every report.
+
+6. publicodes-commun
+   Auteur : incubateur de l'ADEME
+   Source : https://github.com/incubateur-ademe/publicodes-commun
+   Licence : MIT, https://opensource.org/license/mit (déclarée dans package.json)
+   Usage : facteur du mix électrique français repris de la Base Empreinte®, lu au moment du calcul quand son année est plus
+           récente que celle de l'API ouverte. Aucun fichier n'est livré ici. La valeur de référence de
+           assets/references.json (mix 2025) en vient.
+   French electricity mix factor taken from Base Empreinte®, read at run time when more recent than the open API. No file
+   is shipped here.
+
+7. éCO2mix, données nationales consolidées
+   Auteur : RTE
+   Source : https://odre.opendatasoft.com/explore/dataset/eco2mix-national-cons-def/
+   Licence : Licence Ouverte 2.0 (Etalab), https://www.etalab.gouv.fr/licence-ouverte-open-licence/
+   Usage : lues au moment du calcul pour estimer le facteur de l'année que l'ADEME n'a pas encore publiée.
+   Modifications : moyennes pondérées par la consommation.
+   Read at run time to estimate the factor of the year ADEME has not published yet. Changes: consumption-weighted averages.
+
+8. Clausier Numérique Responsable, version 2
+   Auteurs : Institut du Numérique Responsable (INR) et French Tech Corporate Community (FTCC)
+   Source : https://clausier.institutnr.org/
+   Licence : CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+   Usage : numéros de clauses cités dans assets/questions.json et dans la note de décision. Le texte des clauses n'est pas
+           reproduit ; les questions sont rédigées pour ce skill.
+   Clause numbers cited in assets/questions.json and in the decision note. The text of the clauses is not reproduced; the
+   questions are written for this skill.
