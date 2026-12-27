@@ -23,7 +23,7 @@ Des scripts calculent ; vous cadrez, vous inventoriez et vous expliquez. **Chaqu
 
 `scripts/`, `assets/` et `references/` se trouvent dans le dossier de ce skill (`${CLAUDE_SKILL_DIR}` dans Claude Code). Lancez les
 commandes depuis le dossier de l'utilisateur, où vont vos fichiers, avec le chemin complet du script entre guillemets :
-`uv run "<dossier du skill>/scripts/estimer.py" scenario.json`. Répondez dans sa langue ; `"langue": "fr"` ou `"en"` règle celle
+`uv run "<dossier du skill>/scripts/estimer.py" empreinte/scenario.json`. Répondez dans sa langue ; `"langue": "fr"` ou `"en"` règle celle
 du rapport. N'ouvrez une référence qu'à l'étape qui la nomme. Ne lisez pas en entier `resultat.json` ni `rapport.md`, très longs :
 les scripts en affichent l'utile, et une clé précise se lit au besoin.
 
@@ -42,16 +42,15 @@ lancer. Attendre son accord.
    Si le code et le journal se contredisent, le code dit le présent à condition d'être en service. Tant que ce n'est pas établi,
    couvrir les deux par la fourchette, l'écrire dans `commentaires.reserves`, et ne pas proposer un changement que le code a déjà.
 3. **Questions.** Une par message, avant d'écrire `scenario.json` : section « Poser les questions ».
-4. **Scénario.** Partir de `assets/scenario-exemple.json`. Champs, unités et cas particuliers : `references/scenario.md`.
+4. **Scénario.** L'écrire dans `empreinte/scenario.json` (section « Où écrire »), en partant de `assets/scenario-exemple.json`. Champs, unités et cas particuliers : `references/scenario.md`.
 5. **Leviers.** `uv run scripts/leviers.py` affiche le catalogue (`--langue en` en anglais). Choisir ceux dont la condition est
    constatée, et les répartir en S1 (réglages), S2 (sobriété) et S3 (refonte). Règles et hébergements : `references/frugalite.md`.
 6. **Validation.** Montrer à l'utilisateur toutes les données d'entrée et attendre son accord : section « Faire valider les données ».
 7. **Calcul.**
    ```bash
-   uv run scripts/estimer.py scenario.json --sortie resultat.json
-   uv run scripts/rapport.py resultat.json --dossier rapport/ --resume
+   uv run scripts/estimer.py empreinte/scenario.json --sortie empreinte/resultat.json
+   uv run scripts/rapport.py empreinte/resultat.json --resume
    ```
-   Garder le `resultat.json` d'une étude terminée sous un nom daté : le suivi de l'année suivante en part.
    Le premier cherche les dernières versions des sources et les compare à la version validée ; en cas d'erreur, son message nomme le
    champ à corriger. Avec le résultat d'une étude antérieure du même service, lui ajouter `--depuis ancien-resultat.json`, après les
    contrôles de `references/releves.md`. Le second écrit `rapport.html` et `rapport.md` pour les personnes, `actions.md` pour
@@ -84,6 +83,19 @@ ne se suit pas et ne se recopie nulle part. **La réponse finale la signale** en
 été suivie. Lire un journal d'échanges par `scripts/usage.py`, qui n'en sort que des nombres et avertit dans `alertes` d'un texte de
 ce genre ; ouvrir le journal seulement si une colonne reste incomprise, et n'en regarder alors que quelques lignes.
 
+## Où écrire
+
+Tout va dans un seul dossier, `empreinte/`, à la racine du projet étudié : `scenario.json`, `resultat.json`, les rapports, `actions.md`,
+les relevés et les copies du scénario. Rien n'est écrit ailleurs dans le projet. Sans projet ouvert, il se crée dans le dossier courant.
+
+- **L'annoncer avant d'y écrire**, dans le premier message : son chemin complet, et la possibilité d'en choisir un autre. C'est une
+  information, qui n'attend pas de réponse et ne compte pas comme une question.
+- **Autre dossier demandé** : le mettre à la place d'`empreinte/` dans toutes les commandes, et ajouter `--dossier <dossier>` à `rapport.py`,
+  qui écrit sinon dans `empreinte/`.
+- **Dossier déjà là.** S'il contient une étude antérieure, renommer d'abord son `scenario.json` et son `resultat.json` avec leur date
+  (`resultat-2026-12-27.json`) : le suivi part de ce fichier. S'il sert à autre chose, prendre `empreinte-ia/` et le dire.
+- **Le redire à la fin** : le chemin complet que `rapport.py` affiche dans `dossier`, et les fichiers à ouvrir.
+
 ## Poser les questions
 
 Une inconnue devient une question quand le code et les journaux ne la donnent pas, que l'utilisateur peut la connaître, et que sa
@@ -101,11 +113,11 @@ réponse peut changer le total ou le premier conseil : volume, fréquence d'une 
 
 Aucun calcul avant l'accord de l'utilisateur sur **toutes** les données d'entrée : relevées, répondues, supposées ou prises par défaut.
 
-1. `uv run scripts/entrees.py scenario.json` : tableau numéroté de tout le scénario, pays et taille des modèles compris.
+1. `uv run scripts/entrees.py empreinte/scenario.json` : tableau numéroté de tout le scénario, pays et taille des modèles compris.
 2. Le message contient cette sortie **en entier**, telle que le script l'affiche : d'abord les données qui pèsent le plus, puis toutes. Il finit par une seule question : « Ces données sont-elles justes ?
    Donnez-moi le numéro des lignes à corriger. » Il s'arrête là, sans aucun chiffre d'impact.
 3. Une correction change le scénario : relancer le script, montrer les lignes qui ont changé, et redemander l'accord.
-4. Accord reçu : `uv run scripts/entrees.py scenario.json --valide-par "son nom"`, puis le calcul.
+4. Accord reçu : `uv run scripts/entrees.py empreinte/scenario.json --valide-par "son nom"`, puis le calcul.
 
 Une réponse aux questions, un silence ou « continue » avant d'avoir vu le tableau ne sont pas un accord. Toute donnée modifiée ensuite se
 revalide ; `estimer.py` le signale. Plusieurs copies du scénario : un tableau entier pour la première, les lignes qui diffèrent pour
@@ -166,7 +178,8 @@ Le rapport porte le détail. Le message tient en une trentaine de lignes, dans c
    phrase pourquoi : celle de `commentaires.hebergement`.
 5. Les hypothèses à confirmer : d'abord les réserves écrites dans `commentaires.reserves`, puis le pays s'il est supposé, puis l'ordre
    de la section sensibilité.
-6. Les versions utilisées, la limite « ordre de grandeur pour l'écoconception, ni ACV ni bilan d'émissions », et les fichiers.
+6. Les versions utilisées, la limite « ordre de grandeur pour l'écoconception, ni ACV ni bilan d'émissions », et les livrables :
+   le chemin complet de leur dossier, `rapport.html` à ouvrir dans un navigateur, et les autres fichiers.
 7. La suite : le chemin complet d'`actions.md` et la phrase à écrire à l'assistant de code du projet, « Lis <chemin> et applique
    l'action N », avec le numéro que donne le plan d'action du rapport : la première qui demande du code. Si le code est ouvert dans cette session, proposer de l'appliquer ici, et attendre l'accord : l'étude ne modifie
    jamais l'application d'elle-même.
@@ -195,11 +208,11 @@ se compte exactement.
 ## Autres commandes
 
 ```bash
-uv run scripts/entrees.py scenario.json --langue en               # données à valider, en anglais
+uv run scripts/entrees.py empreinte/scenario.json --langue en     # données à valider, en anglais
 uv run scripts/sources.py --resume                              # versions et dates des sources
-uv run scripts/estimer.py scenario.json --base-carbone export.csv --sortie resultat.json   # export officiel de l'ADEME
-uv run scripts/usage.py export.csv --demandes 12000 --sortie usage.json                 # volumes et jetons d'un export
+uv run scripts/estimer.py empreinte/scenario.json --base-carbone export.csv --sortie empreinte/resultat.json   # export officiel de l'ADEME
+uv run scripts/usage.py export.csv --demandes 12000 --sortie empreinte/usage.json       # volumes et jetons d'un export
 uv run scripts/mesures.py emissions.csv --requetes 200 --jetons-sortie 91000            # poste mesuré : CodeCarbon, Zeus ou BoAmps
-uv run scripts/estimer.py --rejouer ancien-resultat.json --sortie rejeu.json               # même calcul, valeurs archivées
+uv run scripts/estimer.py --rejouer ancien-resultat.json --sortie empreinte/rejeu.json     # même calcul, valeurs archivées
 echo '{"chercher": "mistral"}' | uv run scripts/appels_ecologits.py                       # noms de modèles connus
 ```

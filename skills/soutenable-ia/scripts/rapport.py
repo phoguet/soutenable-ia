@@ -7,10 +7,11 @@
 """Met en page le résultat d'estimer.py : rapport en Markdown et en page HTML autonome, et plan d'action pour l'assistant de code.
 
 Exemples :
-  uv run scripts/rapport.py resultat.json --dossier rapport/              rapport.md, rapport.html et actions.md, langue du scénario
-  uv run scripts/rapport.py resultat.json --dossier rapport/ --resume     affiche en plus ce qu'il faut pour répondre
-  uv run scripts/rapport.py resultat.json --dossier rapport/ --langue en  en anglais
-  uv run scripts/rapport.py resultat.json --dossier rapport/ --decision   ajoute une note courte pour décideurs et acheteurs
+  uv run scripts/rapport.py empreinte/resultat.json                    rapport.md, rapport.html et actions.md, dans empreinte/
+  uv run scripts/rapport.py empreinte/resultat.json --dossier autre/   dans un autre dossier
+  uv run scripts/rapport.py empreinte/resultat.json --resume           affiche en plus ce qu'il faut pour répondre
+  uv run scripts/rapport.py empreinte/resultat.json --langue en        en anglais (par défaut, la langue du scénario)
+  uv run scripts/rapport.py empreinte/resultat.json --decision         ajoute une note courte pour décideurs et acheteurs
 
 L'essentiel et le plan d'action viennent d'abord ; tout le détail du calcul est en annexes, repliées dans la page HTML.
 La page HTML ne charge rien : ni police, ni image, ni script externe. Son seul script, dans la page, copie une action et déplie
@@ -172,8 +173,9 @@ class Document:
         if lignes:
             self.blocs.append(("table", entete, lignes, set(nombres)))
 
-    def graphique(self, titre: str, corps: str):
-        self.blocs.append(("graphique", titre, corps))
+    def graphique(self, titre: str, corps: str, source: str):
+        """Page HTML seulement. La source est obligatoire : un graphique se copie souvent sans le reste du rapport."""
+        self.blocs.append(("graphique", titre, corps, source))
 
     # --- Rendus
 
@@ -247,7 +249,7 @@ class Document:
                                                   for i, x in enumerate(l)) + "</tr>" for l in b[2])
                 corps.append(f'<div class="cadre" tabindex="0"><table><thead><tr>{tete}</tr></thead><tbody>{lignes}</tbody></table></div>')
             else:
-                corps.append(f"<figure><figcaption>{e(b[1])}</figcaption>{b[2]}</figure>")
+                corps.append(f'<figure><figcaption>{e(b[1])}</figcaption>{b[2]}<p class="note source">{e(b[3])}</p></figure>')
         if self.replie:
             corps.append("</details>")
         script = f"<script>{SCRIPT}</script>\n" if any(b[0] in ("annexe", "action", "copier") for b in self.blocs) else ""
@@ -281,6 +283,7 @@ thead th{color:var(--second);font-weight:600;vertical-align:bottom}tbody th{font
 .legende{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:.84rem;color:var(--second);margin:8px 0 0}
 .legende i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:6px;background:var(--serie1);print-color-adjust:exact;-webkit-print-color-adjust:exact}
 .legende .s2{background:var(--serie2)}.legende .clair{opacity:.28}
+.source{margin:10px 0 0;font-size:.8rem}
 .courbe{overflow-x:auto}.courbe svg{display:block;width:100%;min-width:520px;height:auto}
 .courbe text{fill:var(--second);font-size:12px}
 .cles{list-style:none;padding:0;max-width:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:22px 28px;margin:20px 0 24px}
@@ -453,6 +456,32 @@ class Lu:
     def pays(self, zone: str) -> str:
         return self.l("pays_" + zone) if "pays_" + zone in self.l.textes else zone
 
+    def source(self, groupes: list[tuple[list[dict], str]], pourcentages: bool = False) -> str:
+        """Ce qui a servi à calculer un graphique. Un groupe : des postes (`outil`, `zone`) et la table de facteurs d'électricité
+        employée, « ademe » (France : ADEME, ailleurs : EcoLogits) ou « ecologits » (la même source pour tous les pays)."""
+        l, v = self.l, {k: x["utilisee"].split(" (")[0] for k, x in self.r["versions"].items()}
+        postes = [p for ps, _ in groupes for p in ps]
+        outils = [l(cle, v=v[k]) for cle, k, nom in (("src_api", "ecologits", "EcoLogits"), ("src_machine", "green_algorithms", "Green Algorithms"))
+                  if any(p["outil"] == nom for p in postes)]
+        zones = {p.get("zone") for ps, table in groupes if table == "ademe" for p in ps if p["outil"]}
+        commune = any(table == "ecologits" for _, table in groupes)
+        if "FRA" in zones:
+            annee = self.r["archive"]["sources"]["base_carbone"]["mix_france"]["annee"]
+            autres = "src_owid_mixte" if commune else "src_owid_autres" if zones - {"FRA", None} else None
+            elec = [l("src_ademe", annee=annee)] + ([l(autres)] if autres else [])
+        else:
+            elec = [l("src_owid_tous" if commune else "src_owid")]
+        return (l("src_graphique", outils=f" {l('et')} ".join(outils), elec=l.point_virgule.join(elec), annexe=l("s_hypotheses"))
+                + (" " + l("src_pourcentages") if pourcentages else ""))
+
+    def compares(self, h: dict) -> tuple[list[dict], str]:
+        """Les postes que compare une ligne d'hébergement, actuels et alternatifs, et sa table de facteurs, pour `source`."""
+        bilan = next((s["bilan"] for s in self.r["scenarios"] if s["id"] == h["etat"]), self.r["existant"])
+        dit = next(x for x in self.sc["hebergements"] if x["id"] == h["id"])
+        actuels = [p for p in bilan["postes"] if any(p["id"] == i or p["id"].startswith(i + ":") for i in dit["remplace"])]
+        nouveaux = [{"outil": {"api": "EcoLogits", "calcul": "Green Algorithms"}.get(p["type"]), "zone": p.get("zone")} for p in dit["postes"]]
+        return actuels + nouveaux, h.get("facteurs", "ademe")
+
     def pays_supposes(self) -> list[str]:
         """Le pays pèse souvent plus que tout le reste sur le CO2e ; quand personne ne l'a donné, le lecteur doit le savoir d'emblée."""
         l, zones = self.l, {}
@@ -557,12 +586,13 @@ def rediger(r: dict, code: str) -> Document:
     d.liste(([l("e_besoin", x=besoin)] if besoin else []) + lu.recommandation(plan_suit=True) + [l("heb_synthese", libelle=x, verdict=v) for x, v in lu.hebergements(tous=False)] + resumer_suivi(lu))
     pesants = sorted((p for p in b0["postes"] if p["co2e_usage"] and p["co2e_usage"][1]), key=lambda p: -p["co2e_usage"][1])
     if len(pesants) > 1:
-        d.graphique(l("e_postes"), barres(l, [(p["libelle"], p["co2e_usage"], None) for p in pesants], "co2e"))
+        d.graphique(l("e_postes"), barres(l, [(p["libelle"], p["co2e_usage"], None) for p in pesants], "co2e"), lu.source([(pesants, "ademe")]))
     ok = [s for s in r["scenarios"] if s["bilan"]["hors_manquants"]]
     if len(ok) > 1:
         gain = lambda s: s.get("gains", {}).get("indicateurs", {}).get("co2e_usage", {}).get("gain")
         nom = lambda s: l("e_gain", scenario=l(s["id"]), gain=l.pourcent(gain(s))) if gain(s) else l(s["id"])
-        d.graphique(l("e_scenarios"), barres(l, [(nom(s), s["bilan"]["hors_manquants"]["co2e_usage"], None) for s in ok], "co2e"))
+        d.graphique(l("e_scenarios"), barres(l, [(nom(s), s["bilan"]["hors_manquants"]["co2e_usage"], None) for s in ok], "co2e"),
+                    lu.source([([p for s in ok for p in s["bilan"]["postes"]], "ademe")], any(gain(s) and s["gains"]["facteurs"] == "ecologits" for s in ok)))
     d.titre(3, l("e_hors"))
     points = [l("poste_non_estime", poste=p["libelle"], raison=p["raison"]) for p in b0["postes"] if p["outil"] is None]
     points += lu.reserves_dites()
@@ -652,7 +682,8 @@ def rediger(r: dict, code: str) -> Document:
     pays = r.get("pays") or []
     if len(pays) > 2:
         connu = lu.pays
-        d.graphique(l("g_pays"), barres(l, [(l("pays_actuel", pays=connu(x["zone"])) if x["actuelle"] else connu(x["zone"]), x["co2e_usage"], None) for x in pays], "co2e"))
+        d.graphique(l("g_pays"), barres(l, [(l("pays_actuel", pays=connu(x["zone"])) if x["actuelle"] else connu(x["zone"]), x["co2e_usage"], None) for x in pays], "co2e"),
+                    lu.source([(b0["postes"], "ecologits")]))
         d.table([l("zone"), l("co2e_usage")], [[connu(x["zone"]), l.plage(x["co2e_usage"], "co2e")] for x in pays], (1,))
         d.para(l("pays_note"), "note")
 
@@ -677,7 +708,8 @@ def rediger(r: dict, code: str) -> Document:
         if len(r["cascade"]) > 1 and b0["hors_manquants"]:
             base = b0["hors_manquants"]
             d.graphique(l("g_cascade"), barres(l, [(l("S0"), base["co2e_usage"], None)] + [(f"{x['scenario']} · {du_levier(x['levier'], 'titre')}", x["co2e_usage"], None)
-                                                                                   for x in r["cascade"] if x.get("co2e_usage")], "co2e"))
+                                                                                   for x in r["cascade"] if x.get("co2e_usage")], "co2e"),
+                        lu.source([([p for s in r["scenarios"] for p in s["bilan"]["postes"]], "ademe")]))
             d.table([l("cascade_apres"), l("energie"), l("co2e_usage")], [[du_levier(x["levier"], "titre"), l.plage(x.get("energie"), "energie"), l.plage(x.get("co2e_usage"), "co2e")]
                                                                   for x in r["cascade"]], (1, 2))
             d.para(l("cascade_note"), "note")
@@ -744,7 +776,8 @@ def rediger(r: dict, code: str) -> Document:
                 x = ceux[0]["indicateurs"]["co2e"]
                 d.graphique(l("g_heb", etat=etat(ceux[0])), barres(l, [(l("actuel"), x["actuel"], x.get("actuel_avec_entree_haut"))] +
                                                                 [(l.brut(h["libelle"]), h["indicateurs"]["co2e"]["alternatif"],
-                                                                  h["indicateurs"]["co2e"].get("alternatif_avec_entree_haut")) for h in ceux], "co2e"))
+                                                                  h["indicateurs"]["co2e"].get("alternatif_avec_entree_haut")) for h in ceux], "co2e"),
+                            lu.source([lu.compares(h) for h in ceux]))
         d.para(l("heb_note"), "note")
         if len(sc["postes"]) > 1 and entiers:
             d.titre(3, l("app_entiere"))
@@ -782,7 +815,7 @@ def rediger(r: dict, code: str) -> Document:
             for h in avec:
                 b = h["bascule"].get("co2e", {})
                 if b.get("fixe_annuel", [0, 0])[1]:
-                    d.graphique(l("g_bascule", alt=l.brut(h["libelle"])), courbe(l, b, volume, unite))
+                    d.graphique(l("g_bascule", alt=l.brut(h["libelle"])), courbe(l, b, volume, unite), lu.source([lu.compares(h)]))
 
     # Exploratoire
     if r["exploratoire"]:
@@ -932,7 +965,7 @@ def main() -> int:
     sorties_utf8()
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("resultat", type=Path, help="fichier produit par estimer.py")
-    p.add_argument("--dossier", type=Path, default=Path("."), help="dossier de sortie (créé au besoin)")
+    p.add_argument("--dossier", type=Path, default=Path("empreinte"), help="dossier des livrables, créé au besoin (par défaut : empreinte, dans le dossier courant)")
     p.add_argument("--langue", choices=("fr", "en"), help="par défaut, celle du scénario")
     p.add_argument("--decision", action="store_true", help="ajoute decision.md et decision.html, une note courte pour élus, direction et achats")
     p.add_argument("--resume", action="store_true", help="affiche aussi l'essentiel et les tableaux utiles à la réponse, sans ouvrir rapport.md")
@@ -957,7 +990,7 @@ def main() -> int:
     except KeyError as x:
         print(f"Erreur : champ {x} absent. Le fichier attendu est la sortie d'estimer.py (--sortie resultat.json).", file=sys.stderr)
         return 1
-    print(json.dumps({"fichiers": [str(a.dossier / n) for n in fichiers], "a_completer": plan.manques(lu)}, ensure_ascii=False, indent=1))
+    print(json.dumps({"dossier": str(a.dossier.resolve()), "fichiers": list(fichiers), "a_completer": plan.manques(lu)}, ensure_ascii=False, indent=1))
     if a.resume:
         print("\n" + d.markdown(resume=True), end="")
     return 0

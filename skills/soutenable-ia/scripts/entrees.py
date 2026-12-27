@@ -7,8 +7,8 @@
 """Liste toutes les données d'entrée d'un scénario, pour que l'utilisateur les valide avant le calcul.
 
 Exemples :
-  uv run scripts/entrees.py scenario.json                              tableau numéroté, en Markdown
-  uv run scripts/entrees.py scenario.json --valide-par "Prénom Nom"    inscrit l'accord reçu dans le scénario
+  uv run scripts/entrees.py empreinte/scenario.json                              tableau numéroté, en Markdown
+  uv run scripts/entrees.py empreinte/scenario.json --valide-par "Prénom Nom"    inscrit l'accord reçu dans le scénario
 
 L'accord porte sur les données telles qu'elles sont à ce moment-là : si l'une change ensuite, estimer.py le signale.
 Un champ que ce script ne connaît pas est affiché sous son nom brut, jamais ignoré.

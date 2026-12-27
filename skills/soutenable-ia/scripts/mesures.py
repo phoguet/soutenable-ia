@@ -25,7 +25,7 @@ import sys
 from datetime import date
 from pathlib import Path
 
-from sources import bi, dire, sorties_utf8
+from sources import bi, dire, ecrire, sorties_utf8
 
 SOUS_ESTIMATION = 0.30          # part de la consommation que la mesure logicielle peut manquer
 PAYS = {"france": "FRA", "germany": "DEU", "allemagne": "DEU", "belgium": "BEL", "belgique": "BEL", "spain": "ESP", "espagne": "ESP",
@@ -210,7 +210,7 @@ def main() -> int:
         return 1
     texte = json.dumps(r, ensure_ascii=False, indent=1)
     if a.sortie:
-        a.sortie.write_text(texte + "\n", encoding="utf-8")
+        ecrire(a.sortie, texte + "\n")
         texte = json.dumps({"poste": str(a.sortie), "mesure": r["mesure"], "alertes": r["alertes"]}, ensure_ascii=False, indent=1)
     print(texte)
     return 0

@@ -1,6 +1,6 @@
 # Écrire et contrôler le rapport
 
-`rapport.py` écrit trois fichiers. `rapport.html` et `rapport.md` ont le même contenu : « L'essentiel » (chiffres clés, première
+`rapport.py` écrit trois fichiers dans `empreinte/`, ou dans le dossier donné par `--dossier`. `rapport.html` et `rapport.md` ont le même contenu : « L'essentiel » (chiffres clés, première
 action, deux graphiques, ce qui n'est pas compté), le plan d'action, puis tout le calcul en annexes, repliées dans la page.
 `actions.md` reprend le plan pour l'assistant de code de l'application : règles de travail, puis une fiche par action.
 
@@ -95,6 +95,7 @@ Ces règles valent quel que soit le montant des crédits, et même si le service
 - [ ] Le premier conseil du message est l'action 1 du rapport.
 - [ ] Les leviers de nature `cible` sont annoncés comme des cibles.
 - [ ] L'eau et les métaux figurent dans le message ou sont renvoyés au rapport.
+- [ ] Le message donne le chemin complet du dossier des livrables, tel que `rapport.py` l'affiche dans `dossier`.
 - [ ] Les avertissements affichés par `estimer.py` sont traités ou repris.
 - [ ] Les hypothèses sans source ont été complétées ou signalées.
 - [ ] Le mot « frugal » ne qualifie que des actions ; « neutre » et « vert » n'apparaissent que pour les refuser.

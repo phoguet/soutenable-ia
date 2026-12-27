@@ -9,7 +9,8 @@ Soutenable helps you answer, then act. It is a skill (instructions your coding a
 year, explains where they come from, and prepares the changes that reduce them.
 
 Open your project, or describe your application if you do not have the code. The assistant takes the inventory, asks a few
-questions, shows you all the data it will use, then calculates. You get three files:
+questions, shows you all the data it will use, then calculates. You get three files, in an `empreinte`
+("footprint") folder created at the root of your project, or elsewhere if you ask:
 
 | File | For whom | Contents |
 |---|---|---|
@@ -18,9 +19,10 @@ questions, shows you all the data it will use, then calculates. You get three fi
 | `resultat.json` | Your tools, your next study | All the data and its sources, to redo the calculation or measure progress |
 
 In `rapport.html`, charts show where the footprint comes from and how much each scenario could save. Depending on the study, others
-compare countries and hosting options. Each bar runs from the low estimate to the high one.
+compare countries and hosting options. Each bar runs from the low estimate to the high one, and every chart
+cites its sources.
 
-To act on it, tell your coding assistant: "Read rapport/actions.md and apply action 1".
+To act on it, tell your coding assistant: "Read empreinte/actions.md and apply action 1".
 
 Reports come in English or French. The skill's own instructions and its file names are in French; your assistant answers in your language.
 
@@ -69,11 +71,11 @@ To see a report before studying your own project, without an assistant:
 ```bash
 git clone https://github.com/phoguet/soutenable-ia.git
 cd soutenable-ia/skills/soutenable-ia
-uv run scripts/estimer.py assets/scenario-example.en.json --sortie resultat.json
-uv run scripts/rapport.py resultat.json --dossier rapport/
+uv run scripts/estimer.py assets/scenario-example.en.json --sortie empreinte/resultat.json
+uv run scripts/rapport.py empreinte/resultat.json
 ```
 
-Then open `rapport/rapport.html` in a browser.
+Then open `empreinte/rapport.html` in a browser.
 
 ## Where the figures come from
 

@@ -7,10 +7,10 @@
 """Estime l'empreinte annuelle d'une application IA, puis celle de scénarios de réduction et d'hébergement.
 
 Exemples :
-  uv run scripts/estimer.py scenario.json --sortie resultat.json
-  uv run scripts/estimer.py scenario.json --base-carbone export.csv --sortie resultat.json
-  uv run scripts/estimer.py scenario.json --depuis ancien-resultat.json --sortie resultat.json     suivi entre deux études
-  uv run scripts/estimer.py --rejouer resultat.json           même calcul, avec les valeurs archivées, sans réseau
+  uv run scripts/estimer.py empreinte/scenario.json --sortie empreinte/resultat.json
+  uv run scripts/estimer.py empreinte/scenario.json --base-carbone export.csv --sortie empreinte/resultat.json
+  uv run scripts/estimer.py empreinte/scenario.json --depuis ancien-resultat.json --sortie empreinte/resultat.json     suivi entre deux études
+  uv run scripts/estimer.py --rejouer empreinte/resultat.json           même calcul, avec les valeurs archivées, sans réseau
 
 Entrée : un scénario JSON (modèle commenté : assets/scenario-exemple.json). Sortie : JSON, lu par rapport.py.
 Toute fourchette est une enveloppe [bas, haut] de scénarios, sans probabilité ni valeur centrale.
@@ -37,7 +37,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import sources as module_sources
-from sources import bi, dire, lire_json, signature, sorties_utf8
+from sources import bi, dire, ecrire, lire_json, signature, sorties_utf8
 
 ICI = Path(__file__).resolve().parent
 REFERENCES = ICI.parent / "assets" / "references.json"
@@ -1391,7 +1391,7 @@ def main() -> int:
                                         "base_carbone": src["base_carbone"]}, "ecologits": eco, **({"depuis": depuis} if depuis else {})}}
     texte = json.dumps(resultat, ensure_ascii=False, indent=1)
     if a.sortie:
-        a.sortie.write_text(texte + "\n", encoding="utf-8")
+        ecrire(a.sortie, texte + "\n")
         t = resultat["existant"]["total"] or {}
         print(json.dumps({"resultat": str(a.sortie), "total": t or None, "manquants": resultat["existant"]["manquants"],
                           "recommandation": resultat["recommandation"], "avertissements": alertes + resultat["alertes"]},

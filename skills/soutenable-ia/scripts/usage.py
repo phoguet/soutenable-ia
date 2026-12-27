@@ -7,7 +7,7 @@
 """Tire d'un export de consommation les volumes et les jetons d'un scénario, sans garder le texte des échanges.
 
 Exemples :
-  uv run scripts/usage.py export.csv --sortie usage.json
+  uv run scripts/usage.py export.csv --sortie empreinte/usage.json
   uv run scripts/usage.py janvier.jsonl fevrier.jsonl --demandes 12000        demandes des utilisateurs sur la période
   uv run scripts/usage.py extrait.jsonl --demandes 60 --volume-annuel 52000   échantillon de 60 demandes, 52 000 par an en réalité
   uv run scripts/usage.py rapport.json --requetes 48000                       export journalier sans nombre de requêtes
@@ -31,7 +31,7 @@ import unicodedata
 from datetime import date, datetime, timezone
 from pathlib import Path
 
-from sources import bi, dire, sorties_utf8
+from sources import bi, dire, ecrire, sorties_utf8
 
 JOURS_AN = 365.25
 # Suffixes de noms de champs, une fois en minuscules et séparés par « _ ». Le plus long qui convient l'emporte.
@@ -561,7 +561,7 @@ def main() -> int:
         return 1
     texte = json.dumps(r, ensure_ascii=False, indent=1)
     if a.sortie:
-        a.sortie.write_text(texte + "\n", encoding="utf-8")
+        ecrire(a.sortie, texte + "\n")
         texte = json.dumps({"usage": str(a.sortie), **{k: r[k] for k in ("periode", "lignes", "alertes")}}, ensure_ascii=False, indent=1)
     print(texte)
     return 0

@@ -9,7 +9,8 @@ Soutenable aide à répondre, puis à agir. C'est un skill (un mode d'emploi que
 un an, vous explique d'où ils viennent, et prépare les changements qui les réduisent.
 
 Vous ouvrez votre projet, ou vous décrivez votre application si vous n'avez pas le code. L'assistant fait l'inventaire, pose
-quelques questions, vous montre toutes les données retenues, puis calcule. Vous recevez trois fichiers :
+quelques questions, vous montre toutes les données retenues, puis calcule. Vous recevez trois fichiers,
+dans un dossier `empreinte` créé à la racine de votre projet, ou ailleurs si vous le demandez :
 
 | Fichier | Pour qui | Contenu |
 |---|---|---|
@@ -18,9 +19,10 @@ quelques questions, vous montre toutes les données retenues, puis calcule. Vous
 | `resultat.json` | Vos outils, votre prochaine étude | Toutes les données et leurs sources, pour refaire le calcul ou mesurer les progrès |
 
 Dans `rapport.html`, des graphiques montrent d'où vient l'empreinte et combien chaque scénario peut faire gagner. Selon l'étude,
-d'autres comparent les pays et les hébergements. Chaque barre va de l'estimation basse à l'estimation haute.
+d'autres comparent les pays et les hébergements. Chaque barre va de l'estimation basse à l'estimation haute, et
+chaque graphique cite ses sources.
 
-Pour passer à l'action, écrivez à votre assistant de code : « Lis rapport/actions.md et applique l'action 1 ».
+Pour passer à l'action, écrivez à votre assistant de code : « Lis empreinte/actions.md et applique l'action 1 ».
 
 ## Installation
 
@@ -68,11 +70,11 @@ Pour voir un rapport avant d'étudier votre projet, sans assistant :
 ```bash
 git clone https://github.com/phoguet/soutenable-ia.git
 cd soutenable-ia/skills/soutenable-ia
-uv run scripts/estimer.py assets/scenario-exemple.json --sortie resultat.json
-uv run scripts/rapport.py resultat.json --dossier rapport/
+uv run scripts/estimer.py assets/scenario-exemple.json --sortie empreinte/resultat.json
+uv run scripts/rapport.py empreinte/resultat.json
 ```
 
-Puis ouvrir `rapport/rapport.html` dans un navigateur.
+Puis ouvrir `empreinte/rapport.html` dans un navigateur.
 
 ## D'où viennent les chiffres
 

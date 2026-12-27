@@ -151,6 +151,12 @@ def dire(x: Exception) -> str:
     return str(x)
 
 
+def ecrire(chemin: Path, texte: str) -> None:
+    """Écrit un fichier de l'étude, en créant son dossier au besoin."""
+    chemin.parent.mkdir(parents=True, exist_ok=True)
+    chemin.write_text(texte, encoding="utf-8")
+
+
 def lire_json(chemin: Path):
     """Un fichier JSON en UTF-8, avec ou sans marque d'ordre ; une erreur de lecture porte le nom du fichier."""
     try:
