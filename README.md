@@ -17,6 +17,9 @@ quelques questions, vous montre toutes les données retenues, puis calcule. Vous
 | `actions.md` | Votre assistant de code | Une fiche par changement : fichier et ligne, quoi modifier, quoi préserver, comment vérifier |
 | `resultat.json` | Vos outils, votre prochaine étude | Toutes les données et leurs sources, pour refaire le calcul ou mesurer les progrès |
 
+Dans `rapport.html`, des graphiques montrent d'où vient l'empreinte et combien chaque scénario peut faire gagner. Selon l'étude,
+d'autres comparent les pays et les hébergements. Chaque barre va de l'estimation basse à l'estimation haute.
+
 Pour passer à l'action, écrivez à votre assistant de code : « Lis rapport/actions.md et applique l'action 1 ».
 
 ## Installation
@@ -133,7 +136,7 @@ Donnez le fichier à l'assistant, il lance la commande. Les commandes servent à
 
 ## Ce que les chiffres valent
 
-Le nom pose une question, il ne décerne pas de label : aucun de ces chiffres ne permet d'écrire qu'une IA est « soutenable ».
+Ce skill ne décerne pas de label : aucun de ces chiffres ne permet d'écrire qu'une IA est « soutenable ».
 
 Ce sont des ordres de grandeur pour choisir des actions d'écoconception. Ils ne remplacent ni une analyse du cycle de vie, ni un
 bilan d'émissions, et ne prouvent aucune allégation : le skill refuse de déclarer une IA « neutre en carbone ».

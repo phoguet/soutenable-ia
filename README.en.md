@@ -17,6 +17,9 @@ questions, shows you all the data it will use, then calculates. You get three fi
 | `actions.md` | Your coding assistant | One sheet per change: file and line, what to modify, what to preserve, how to check |
 | `resultat.json` | Your tools, your next study | All the data and its sources, to redo the calculation or measure progress |
 
+In `rapport.html`, charts show where the footprint comes from and how much each scenario could save. Depending on the study, others
+compare countries and hosting options. Each bar runs from the low estimate to the high one.
+
 To act on it, tell your coding assistant: "Read rapport/actions.md and apply action 1".
 
 Reports come in English or French. The skill's own instructions and its file names are in French; your assistant answers in your language.
@@ -135,6 +138,8 @@ Give the file to the assistant and it runs the command. The commands below are f
 | Elected officials, managers or buyers to brief | `rapport.py resultat.json --decision`: a short note, with questions for the provider |
 
 ## What the figures are worth
+
+This skill awards no label: none of these figures entitles anyone to call an AI "sustainable".
 
 They are orders of magnitude for choosing ecodesign actions. They replace neither a life cycle assessment nor an emissions
 inventory, and they prove no claim: the skill refuses to declare an AI "carbon neutral".
